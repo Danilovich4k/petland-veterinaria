@@ -132,7 +132,7 @@ El desarrollo del proyecto se organizó bajo la metodología ágil **Scrum**, pl
    ```text
    http://localhost/petland/
    ```
-   ## 🎓 8. Autores
+## 🎓 8. Autores
 
   Proyecto desarrollado en el marco de la asignatura **Proyecto de Título** (2026):
 
