@@ -1,0 +1,1377 @@
+/* ==========================================================================
+   Pet Land — Login Stylesheet (Japanese Minimal Veterinary Edition)
+   Identity: Washi (#F5F1E8) · Shiro (#FFFDF8) · Sumi (#1D1D1B) · Vermilion (#C63C32)
+             Kin Gold (#B28A4A) · Aizome (#26364A) · Suna Sand (#D8CDBB)
+   ========================================================================== */
+
+:root {
+  --color-washi: #F5F1E8;
+  --color-shiro: #FFFDF8;
+  --color-sumi: #1D1D1B;
+  --color-vermilion: #C63C32;
+  --color-vermilion-hover: #A92F27;
+  --color-gold: #B28A4A;
+  --color-aizome: #26364A;
+  --color-suna: #D8CDBB;
+  --color-suna-light: #EFE9DE;
+  --color-koke: #65745A;
+  --color-panel-right: #F8F4EC;
+  --color-muted: #5F5A52;
+  --color-placeholder: #8A847B;
+
+  --font-serif: 'Noto Serif JP', 'Noto Serif', serif;
+  --font-sans: 'Noto Sans JP', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  color: var(--color-sumi);
+  background-color: var(--color-washi);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.login-body-jp {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-washi);
+}
+
+.login-page-wrapper {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PANEL IZQUIERDO: Escena Editorial Japonesa Pet Land (40%)
+   ══════════════════════════════════════════════════════════════════════════ */
+.login-visual-panel {
+  background-color: var(--color-washi);
+  position: relative;
+  overflow: hidden;
+  padding: 48px 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid rgba(216, 205, 187, 0.45);
+  box-shadow: 4px 0 24px rgba(29, 29, 27, 0.02);
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+/* Capa 1: Textura Washi Artesanal */
+.login-washi-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: 
+    radial-gradient(rgba(29, 29, 27, 0.12) 1px, transparent 1px),
+    radial-gradient(rgba(178, 138, 74, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px, 40px 40px;
+  background-position: 0 0, 14px 14px;
+}
+
+/* Capa 2: Textura Seigaiha Ultra Tenue */
+.login-seigaiha-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.025;
+  background-image: radial-gradient(circle at 50% 100%, var(--color-gold) 10px, transparent 11px),
+                    radial-gradient(circle at 50% 100%, transparent 20px, var(--color-gold) 21px, var(--color-gold) 23px, transparent 24px);
+  background-size: 44px 22px;
+  background-repeat: repeat;
+}
+
+/* Capa 3: Rama de Sakura Superior Izquierda */
+.login-sakura-branch {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 320px;
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+  transform-origin: top left;
+  animation: sakuraLoginSway 12s ease-in-out infinite alternate;
+}
+
+.login-sakura-branch svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes sakuraLoginSway {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(1.2deg) translateY(3px); }
+}
+
+/* Capa 4: Celosía Shoji */
+.login-shoji-grid {
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 24px;
+  right: 24px;
+  border: 1px solid rgba(216, 205, 187, 0.35);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Capa 5: Lámpara Andon Japonesa con Iluminación Cálida */
+.login-andon-lamp {
+  position: absolute;
+  top: 40%;
+  right: 32px;
+  width: 42px;
+  height: 82px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.andon-glow {
+  position: absolute;
+  inset: -22px;
+  background: radial-gradient(circle, rgba(255, 225, 170, 0.3) 0%, rgba(245, 241, 232, 0) 70%);
+  border-radius: 50%;
+  animation: andonFlicker 6s infinite ease-in-out alternate;
+}
+
+@keyframes andonFlicker {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+.andon-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid #5A4E42;
+  background: rgba(255, 252, 244, 0.75);
+  box-shadow: inset 0 0 12px rgba(178, 138, 74, 0.2);
+}
+
+.andon-rib {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: #5A4E42;
+  margin-top: 25px;
+  opacity: 0.55;
+}
+
+/* Contenido Principal Panel Izquierdo */
+.login-visual-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.login-brand-block {
+  margin-bottom: 20px;
+  width: fit-content;
+  max-width: 300px;
+}
+
+.login-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  text-decoration: none;
+}
+
+.login-hanko-seal {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-shiro);
+  border: 2px solid var(--color-vermilion);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(198, 60, 50, 0.15);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.login-brand-link:hover .login-hanko-seal {
+  transform: scale(1.04);
+}
+
+.login-hanko-seal img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.login-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-brand-name {
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--color-sumi);
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+
+.login-brand-name em {
+  font-style: normal;
+  color: var(--color-vermilion);
+}
+
+.login-brand-sub {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-gold);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+/* Frase Editorial Japonesa */
+.login-quote-block {
+  margin: auto 0;
+  padding: 24px 0;
+  text-align: left;
+}
+
+.login-jp-quote {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 1.8vw, 1.75rem);
+  font-weight: 500;
+  color: var(--color-sumi);
+  line-height: 1.55;
+  letter-spacing: 0.06em;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.login-quote-divider {
+  width: 44px;
+  height: 2px;
+  background-color: var(--color-vermilion);
+  border-radius: 1px;
+  margin: 16px 0;
+}
+
+.login-es-quote {
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  color: var(--color-muted);
+  line-height: 1.7;
+  max-width: 330px;
+  text-align: left;
+}
+
+/* Sello Hanko Decorativo (Seguridad & Confianza) */
+.login-seal-decor {
+  margin-top: 20px;
+}
+
+.hanko-stamp-box {
+  width: 44px;
+  height: 44px;
+  border: 1.8px solid var(--color-vermilion);
+  color: var(--color-vermilion);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.15;
+  border-radius: 3px;
+  opacity: 0.45;
+  transform: rotate(-2deg);
+}
+
+/* Silueta Ukiyo-e del Monte Fuji (35% inferior) */
+.login-fuji-landscape {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 35%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.login-fuji-landscape svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PANEL DERECHO: Formulario de Inicio de Sesión (60%)
+   ══════════════════════════════════════════════════════════════════════════ */
+.login-form-panel {
+  background-color: var(--color-panel-right);
+  position: relative;
+  padding: 40px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.login-form-panel-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.025;
+  background-image: radial-gradient(circle at 50% 100%, var(--color-gold) 10px, transparent 11px),
+                    radial-gradient(circle at 50% 100%, transparent 20px, var(--color-gold) 21px, var(--color-gold) 23px, transparent 24px);
+  background-size: 44px 22px;
+  background-repeat: repeat;
+}
+
+/* Barra Superior */
+.login-top-bar {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+  margin-bottom: 24px;
+}
+
+.login-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #3D3935;
+  transition: color 0.2s ease;
+}
+
+.back-arrow-icon {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+}
+
+.login-back-btn:hover {
+  color: var(--color-vermilion);
+}
+
+.login-back-btn:hover .back-arrow-icon {
+  transform: translateX(-3px);
+}
+
+.login-lang-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+  background-color: var(--color-shiro);
+  border: 1px solid var(--color-suna);
+  padding: 5px 14px;
+  border-radius: 20px;
+}
+
+.lang-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-vermilion);
+}
+
+/* Contenedor Central de la Card */
+.login-card-container {
+  width: 100%;
+  max-width: 540px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+}
+
+/* Card de Login Shoji */
+.login-shoji-card {
+  width: 100%;
+  background-color: var(--color-shiro);
+  border: 1px solid var(--color-suna);
+  border-radius: 8px;
+  padding: 44px 46px 36px;
+  box-shadow: 0 12px 35px rgba(80, 60, 40, 0.08);
+  position: relative;
+}
+
+.card-shoji-corners {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 8px;
+}
+
+.card-shoji-corners::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 22px;
+  height: 22px;
+  border-top: 1.5px solid var(--color-gold);
+  border-left: 1.5px solid var(--color-gold);
+}
+
+.card-shoji-corners::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border-bottom: 1.5px solid var(--color-vermilion);
+  border-right: 1.5px solid var(--color-vermilion);
+}
+
+/* Cabecera de la Card */
+.login-card-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.login-kicker {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-vermilion);
+  margin-bottom: 8px;
+}
+
+.login-card-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 2.2vw, 2rem);
+  font-weight: 600;
+  color: var(--color-sumi);
+  line-height: 1.25;
+  margin-bottom: 12px;
+}
+
+.login-paw-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.paw-line {
+  display: inline-block;
+  width: 44px;
+  height: 1px;
+  background-color: var(--color-suna);
+}
+
+.paw-icon {
+  color: var(--color-gold);
+  display: flex;
+  align-items: center;
+}
+
+/* Formulario */
+.form-group-jp {
+  margin-bottom: 18px;
+  text-align: left;
+}
+
+.form-label-jp {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-sumi);
+  margin-bottom: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.req-jp {
+  color: var(--color-vermilion);
+}
+
+.input-icon-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.input-lead-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: #756F66;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.input-icon-wrap:focus-within .input-lead-icon {
+  color: var(--color-vermilion);
+}
+
+.input-lead-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Inputs Libres de Fondo Azul */
+.form-input-jp {
+  width: 100%;
+  height: 54px;
+  padding: 0 44px 0 44px;
+  background-color: var(--color-shiro) !important;
+  border: 1px solid var(--color-suna);
+  border-radius: 5px;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  color: var(--color-sumi) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-input-jp::placeholder {
+  color: var(--color-placeholder);
+}
+
+.form-input-jp:focus {
+  outline: none;
+  border-color: var(--color-vermilion);
+  background-color: var(--color-shiro) !important;
+  box-shadow: 0 0 0 2px rgba(198, 60, 50, 0.08);
+}
+
+/* Override de Autofill del navegador para evitar el fondo azul */
+.form-input-jp:-webkit-autofill,
+.form-input-jp:-webkit-autofill:hover,
+.form-input-jp:-webkit-autofill:focus,
+.form-input-jp:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #FFFDF8 inset !important;
+  -webkit-text-fill-color: #1D1D1B !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.form-input-jp.is-invalid {
+  border-color: #DC2626 !important;
+  background-color: #FEF2F2 !important;
+}
+
+.password-toggle-jp {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  border: none;
+  color: #756F66;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+  padding: 0;
+  margin: 0;
+}
+
+.password-toggle-jp svg {
+  width: 18px;
+  height: 18px;
+  max-width: 18px;
+  max-height: 18px;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.password-toggle-jp:hover {
+  color: var(--color-vermilion);
+  background-color: rgba(200, 59, 50, 0.06);
+}
+
+.password-toggle-jp:focus-visible {
+  outline: 2px solid var(--color-vermilion);
+  outline-offset: 1px;
+}
+
+.form-error {
+  font-size: 0.8rem;
+  color: #DC2626;
+  margin-top: 5px;
+  display: none;
+  font-weight: 500;
+}
+
+.form-error.is-visible {
+  display: block;
+}
+
+#error-password.form-error {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #DC2626;
+  margin-top: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Fila Recordar / Olvidaste Contraseña */
+.form-extra-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  font-size: 0.86rem;
+}
+
+.checkbox-label-jp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #5F5A52;
+  user-select: none;
+}
+
+.checkbox-input-jp {
+  accent-color: var(--color-vermilion);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.forgot-link-jp {
+  color: var(--color-vermilion);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.forgot-link-jp:hover {
+  text-decoration: underline;
+}
+
+/* Botón de Submit (Texto estrictamente blanco) */
+.form-submit-wrap {
+  margin-top: 2px;
+}
+
+.btn-login-submit {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 54px;
+  min-height: 54px;
+  max-height: 54px;
+  flex-shrink: 0;
+  background-color: var(--color-vermilion) !important;
+  color: #FFFFFF !important;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 14px rgba(198, 60, 50, 0.22);
+  box-sizing: border-box;
+}
+
+.btn-login-submit * {
+  color: #FFFFFF !important;
+}
+
+.btn-seigaiha-pattern {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  background-image: radial-gradient(circle at 50% 100%, #FFFFFF 10px, transparent 11px),
+                    radial-gradient(circle at 50% 100%, transparent 20px, #FFFFFF 21px, #FFFFFF 23px, transparent 24px);
+  background-size: 36px 18px;
+  background-repeat: repeat;
+}
+
+.btn-paw-lead {
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.btn-text {
+  position: relative;
+  z-index: 1;
+  color: #FFFFFF !important;
+}
+
+.btn-login-submit:hover {
+  background-color: var(--color-vermilion-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(198, 60, 50, 0.3);
+  color: #FFFFFF !important;
+}
+
+.btn-login-submit.is-disabled,
+.btn-login-submit:disabled {
+  opacity: 0.85;
+  cursor: not-allowed;
+  transform: none;
+  background-color: var(--color-vermilion) !important;
+  color: #FFFFFF !important;
+}
+
+/* Alertas Discretas y Limpias */
+.alert {
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 0.88rem;
+  margin-bottom: 18px;
+  line-height: 1.45;
+  display: none;
+}
+
+.alert-success {
+  background-color: #F1F7F0 !important;
+  border: 1px solid #B8D8B8 !important;
+  color: #3F6940 !important;
+}
+
+.alert-error {
+  background-color: #FEF2F2 !important;
+  border: 1px solid #FCA5A5 !important;
+  color: #991B1B !important;
+}
+
+/* Registro Footer */
+.login-register-footer {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+  padding-top: 18px;
+  border-top: 1px solid var(--color-suna-light);
+}
+
+.register-link-jp {
+  color: var(--color-vermilion);
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 4px;
+}
+
+.register-link-jp:hover {
+  text-decoration: underline;
+}
+
+/* Pie Editorial del Panel Derecho */
+.login-editorial-bottom {
+  text-align: center;
+  margin-top: 20px;
+  width: 100%;
+  max-width: 540px;
+}
+
+.gold-paw-icon {
+  font-size: 0.95rem;
+  color: var(--color-gold);
+  display: inline-block;
+  margin-bottom: 3px;
+}
+
+.jp-bottom-motto {
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  color: var(--color-gold);
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+}
+
+.es-bottom-brand {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #6D675F;
+  text-transform: uppercase;
+}
+
+/* Sello Tradicional Hanko Japonés 「安心信頼」 (Seguridad y Confianza) */
+.login-hanko-anshin-stamp {
+  position: absolute;
+  bottom: 22px;
+  left: 28px;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--color-vermilion);
+  color: var(--color-vermilion);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.1;
+  border-radius: 3px;
+  opacity: 0.65;
+  z-index: 3;
+  pointer-events: none;
+  background: rgba(255, 253, 248, 0.4);
+}
+
+.login-hanko-anshin-stamp span {
+  color: var(--color-vermilion);
+}
+
+/* Fila de 2 Columnas para Registro */
+.form-row-jp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 0;
+}
+
+.registro-card-wide {
+  max-width: 580px;
+  padding: 32px 38px 26px;
+}
+
+.registro-card-wide .login-card-header {
+  margin-bottom: 16px;
+}
+
+.registro-card-wide .login-card-title {
+  font-size: 1.65rem;
+  margin-bottom: 8px;
+}
+
+.registro-card-wide .form-group-jp {
+  margin-bottom: 12px;
+}
+
+.registro-card-wide .form-input-jp {
+  height: 46px;
+  font-size: 0.9rem;
+  padding: 0 48px 0 40px;
+}
+
+.registro-card-wide .btn-login-submit {
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+}
+
+.registro-card-wide .login-register-footer {
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+/* Editorial de Bienvenida para Registro */
+.login-welcome-kicker {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--color-vermilion);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.login-welcome-title {
+  font-family: var(--font-serif);
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--color-sumi);
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.login-jp-subquote {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  color: var(--color-gold);
+  letter-spacing: 0.08em;
+  margin: 10px 0 14px;
+}
+
+/* Ilustración Perro + Gato Shoji */
+.login-pet-art-box {
+  margin-top: 12px;
+}
+
+.pet-art-frame {
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 16/10;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--color-suna);
+  box-shadow: 0 8px 24px rgba(29, 29, 27, 0.06);
+  position: relative;
+}
+
+.pet-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  display: block;
+  filter: saturate(0.95) contrast(1.02);
+}
+
+.pet-art-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(245, 241, 232, 0.25) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Caja de Fortaleza de Contraseña */
+.password-strength-box-jp,
+.password-strength {
+  background: #FBF6ED;
+  border: 1px solid #E8D9C0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  margin-top: 4px;
+  min-height: 28px;
+  box-sizing: border-box;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.password-strength-box-jp.is-hidden,
+.password-strength.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.password-strength-box-jp.is-visible,
+.password-strength.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.password-strength-bar {
+  width: 100%;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+
+.password-strength-fill {
+  height: 100%;
+  width: 0;
+  transition: width 0.3s ease, background-color 0.3s ease;
+  border-radius: 2px;
+}
+
+.password-strength.weak .password-strength-fill,
+.password-strength-fill.weak {
+  width: 33%;
+  background-color: #DC2626;
+}
+
+.password-strength.medium .password-strength-fill,
+.password-strength-fill.medium {
+  width: 66%;
+  background-color: #D97706;
+}
+
+.password-strength.strong .password-strength-fill,
+.password-strength-fill.strong {
+  width: 100%;
+  background-color: #16A34A;
+}
+
+.password-strength-text {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #78350F;
+  font-family: var(--font-sans);
+  line-height: 1.25;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE DESIGN
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .login-page-wrapper {
+    grid-template-columns: 38% 62%;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .login-visual-panel {
+    padding: 32px 28px;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .login-form-panel {
+    padding: 28px 24px;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .login-card-container {
+    width: 100%;
+    max-width: 480px;
+  }
+  .login-shoji-card {
+    padding: 36px 32px 30px;
+  }
+  .login-card-title {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .login-page-wrapper {
+    grid-template-columns: 1fr;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Cabecera visual compacta japonesa en mobile/tablet vertical */
+  .login-visual-panel {
+    padding: 20px 16px 16px !important;
+    border-right: none;
+    border-bottom: 1px solid var(--color-suna);
+    min-height: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    position: relative !important;
+    top: auto !important;
+    align-self: stretch !important;
+    box-shadow: 0 2px 10px rgba(29, 29, 27, 0.04);
+  }
+
+  .login-visual-content {
+    height: auto;
+    align-items: center;
+    text-align: center;
+  }
+
+  .login-brand-block {
+    margin: 0 auto;
+    max-width: 100%;
+  }
+
+  .login-brand-link {
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .login-hanko-seal {
+    width: 48px;
+    height: 48px;
+    padding: 3px;
+  }
+
+  .login-brand-name {
+    font-size: 1.45rem;
+  }
+
+  .login-brand-sub {
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+  }
+
+  .login-quote-block {
+    display: none !important;
+  }
+
+  .login-fuji-landscape {
+    display: none !important;
+  }
+
+  .login-andon-lamp {
+    display: none !important;
+  }
+
+  .login-sakura-branch {
+    width: 130px;
+    opacity: 0.18;
+    top: -5px;
+    left: -5px;
+  }
+
+  .login-shoji-grid {
+    top: 8px;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+  }
+
+  /* Panel del formulario */
+  .login-form-panel {
+    padding: 20px 16px 32px !important;
+    min-height: auto !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+  }
+
+  .login-top-bar {
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 18px;
+  }
+
+  .login-back-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 0;
+  }
+
+  .login-lang-badge {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .login-card-container {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .login-shoji-card {
+    padding: 30px 24px 26px;
+    box-shadow: 0 4px 18px rgba(80, 60, 40, 0.05);
+  }
+
+  .login-card-title {
+    font-size: clamp(1.45rem, 5vw, 1.75rem);
+    line-height: 1.25;
+  }
+
+  /* Inputs: Prevención estricta de auto-zoom en iOS Safari */
+  .form-input-jp,
+  input[type="email"],
+  input[type="password"],
+  input[type="text"] {
+    font-size: 16px !important;
+    height: 50px;
+  }
+
+  /* Botón de Submit cómodo para dedos */
+  .btn-login-submit {
+    height: 50px;
+    min-height: 50px;
+    max-height: 50px;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* Botón de visibilidad de contraseña accesible */
+  .password-toggle-jp {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Controles adicionales */
+  .form-extra-row {
+    margin-bottom: 20px;
+  }
+
+  .checkbox-label-jp {
+    min-height: 36px;
+  }
+
+  .forgot-link-jp {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+
+  .login-register-footer {
+    margin-top: 18px;
+    padding-top: 16px;
+    font-size: 0.85rem;
+  }
+
+  .register-link-jp {
+    display: inline-block;
+    padding: 4px 0;
+  }
+
+  .login-editorial-bottom {
+    margin-top: 24px;
+  }
+
+  .form-row-jp {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-form-panel {
+    padding: 18px 14px 28px;
+  }
+
+  .login-shoji-card {
+    padding: 24px 18px 22px;
+  }
+
+  .card-shoji-corners::before {
+    top: 6px;
+    left: 6px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .card-shoji-corners::after {
+    bottom: 6px;
+    right: 6px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .login-top-bar {
+    margin-bottom: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .login-visual-panel {
+    padding: 16px 12px 14px;
+  }
+
+  .login-brand-link {
+    gap: 10px;
+  }
+
+  .login-hanko-seal {
+    width: 42px;
+    height: 42px;
+  }
+
+  .login-brand-name {
+    font-size: 1.25rem;
+  }
+
+  .login-brand-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+  }
+
+  .login-form-panel {
+    padding: 14px 10px 24px;
+  }
+
+  .login-shoji-card {
+    padding: 20px 14px 18px;
+  }
+
+  .login-card-title {
+    font-size: 1.35rem;
+  }
+
+  .form-extra-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .forgot-link-jp {
+    font-size: 0.82rem;
+  }
+
+  .login-back-btn span {
+    font-size: 0.82rem;
+  }
+
+  .login-lang-badge {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+  }
+}

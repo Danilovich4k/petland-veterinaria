@@ -1,0 +1,48 @@
+# Pet Land — Seguridad en Directorio de Cargas de Fotografías de Mascotas
+
+# 1. Deshabilitar listado de directorios y ejecución de CGI
+Options -Indexes -ExecCGI
+
+# 2. Deshabilitar ejecución de scripts independientemente del modo PHP (mod_php, CGI, FastCGI/FPM)
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .phar .inc .cgi .pl .py .sh .asp .aspx .jsp
+    RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .phar .inc .cgi .pl .py .sh .asp .aspx .jsp
+</IfModule>
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php5.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# Forzar a Apache a tratar los archivos como estáticos sin interpretar scripts
+SetHandler default-handler
+
+# 3. Denegar acceso/ejecución directa a cualquier archivo ejecutable o con doble extensión peligrosa
+<FilesMatch "\.(ph[p578t]?|phtml|phps|phar|inc|cgi|pl|py|sh|bash|exe|cmd|bat|dll|bin|js|jsp|asp|aspx)($|\.)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 4. Denegar acceso a archivos ocultos/dotfiles (.htaccess, etc.)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

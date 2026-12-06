@@ -1,0 +1,61 @@
+# ==============================================================================
+# Pet Land — Reglas de exclusión de Git (.gitignore)
+# Protege credenciales reales, logs, archivos temporales, cargas y respaldos.
+# ==============================================================================
+
+# 1. Variables de entorno y archivos con credenciales reales
+.env
+.env.*
+!.env.example
+backend/config/*.local.php
+backend/config/secrets.php
+
+# 2. Almacenamiento en tiempo de ejecución, rate limiting y sesiones
+storage/rate_limit/*.json
+storage/sessions/
+storage/*.log
+storage/*.tmp
+
+# 3. Archivos subidos por usuarios y documentos clínicos privados
+uploads/*
+!uploads/.htaccess
+!uploads/web.config
+!uploads/index.html
+!uploads/documentos_mascotas/
+uploads/documentos_mascotas/*
+!uploads/documentos_mascotas/.htaccess
+!uploads/documentos_mascotas/web.config
+assets/images/mascotas/uploads/*
+!assets/images/mascotas/uploads/.htaccess
+assets/images/profesionales/uploads/*
+!assets/images/profesionales/uploads/.htaccess
+img/mascotas/uploads/*
+!img/mascotas/uploads/.htaccess
+img/profesionales/uploads/*
+!img/profesionales/uploads/.htaccess
+
+# 4. Logs, volcados de base de datos, respaldos locales y temporales
+*.log
+*.sql
+*.bak
+*.tmp
+*.temp
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*respaldo*
+*backup*
+logs/
+tmp/
+temp/
+
+# 5. Archivos de sistema operativo y editores/IDEs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

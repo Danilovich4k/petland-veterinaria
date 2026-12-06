@@ -1,0 +1,530 @@
+/**
+ * PET LAND — CALENDARIO OFICIAL UNIFICADO (FASE 12.7)
+ * Identidad visual: Wabi-Sabi / Editorial Japonés
+ * Paleta: Shiro (#FFFDF8), Sumi (#1D1D1B), Suna (#D8CDBB), Vermilion (#C63C32), Gold (#B28A4A)
+ * 
+ * Mejoras Fase 12.7:
+ * - Posicionamiento flotante (fixed) anclado exactamente al campo de entrada.
+ * - Anti-recorte de contenedores con overflow: hidden / auto / modales / tablas.
+ * - Wrapper adaptable (no fuerza 100% en barras de filtros ni tablas).
+ * - Navegación directa por Mes y Año interactiva y accesible.
+ */
+
+/* ── 1. WRAPPER DEL DATEPICKER ───────────────────────────────────────────── */
+.petland-datepicker-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+/* En formularios clásicos (form-group vertical), ocupar ancho completo */
+.petland-datepicker-wrap.full-width,
+.form-group:not(.form-inline) > .petland-datepicker-wrap:not(.inline-wrap),
+.admin-form-group > .petland-datepicker-wrap:not(.inline-wrap),
+.vet-form-group > .petland-datepicker-wrap:not(.inline-wrap),
+.admin-filter-card .petland-datepicker-wrap {
+  width: 100%;
+}
+
+/* En barras de filtros y tablas, mantener ancho natural compacto */
+.petland-datepicker-wrap.inline-wrap,
+.toolbar-filters .petland-datepicker-wrap,
+.toolbar .petland-datepicker-wrap,
+.rep-custom-dates .petland-datepicker-wrap,
+.rep-filter-group .petland-datepicker-wrap,
+.table-wrap .petland-datepicker-wrap,
+td .petland-datepicker-wrap {
+  width: auto !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+}
+
+/* Ocultar selector nativo del navegador en inputs date para priorizar Pet Land */
+.petland-datepicker-wrap input[type="date"]::-webkit-calendar-picker-indicator,
+input.petland-date-input::-webkit-calendar-picker-indicator {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Estilo unificado para inputs con clase petland-date-input */
+.petland-date-input {
+  cursor: pointer;
+  background-color: var(--color-shiro, #FFFDF8);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  padding-right: 34px !important;
+}
+
+.petland-date-input:focus {
+  outline: none;
+  border-color: var(--color-vermilion, #C63C32) !important;
+  box-shadow: 0 0 0 3px rgba(198, 60, 50, 0.12) !important;
+}
+
+/* Icono de calendario clickable en inputs */
+.petland-cal-toggle-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted, #7C766E);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.15s ease;
+  z-index: 2;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.petland-cal-toggle-icon:hover {
+  color: var(--color-vermilion, #C63C32);
+}
+
+/* ── 2. DROPDOWN DEL CALENDARIO (POSICIONAMIENTO FLOTANTE FIXED) ──────────── */
+.petland-calendar-dropdown {
+  position: fixed;
+  z-index: 10050;
+  width: 292px;
+  max-width: calc(100vw - 24px);
+  background: var(--color-shiro, #FFFDF8);
+  border: 1px solid var(--color-suna, #D8CDBB);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: 0 16px 40px rgba(29, 29, 27, 0.16), 0 4px 12px rgba(29, 29, 27, 0.08);
+  padding: 12px 14px;
+  box-sizing: border-box;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  transform: translateY(-4px) scale(0.98);
+}
+
+.petland-calendar-dropdown.open {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0) scale(1) !important;
+}
+
+.petland-calendar-dropdown.drop-up {
+  transform: translateY(4px) scale(0.98);
+}
+
+.petland-calendar-dropdown.drop-up.open {
+  transform: translateY(0) scale(1) !important;
+}
+
+/* ── 3. ENCABEZADO Y CONTROL INTERACTIVO MES / AÑO ────────────────────────── */
+.petland-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-suna-light, #E8E0D4);
+}
+
+.petland-cal-title-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+
+/* Botón interactivo para desplegar selector directo de Mes y Año */
+.petland-cal-title-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 4px);
+  padding: 4px 8px;
+  font-family: var(--font-serif, "DM Serif Display", Georgia, serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-sumi, #1D1D1B);
+  letter-spacing: -0.01em;
+  text-transform: capitalize;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.petland-cal-title-btn:hover {
+  background-color: var(--color-washi-light, #FBF9F4);
+  border-color: var(--color-suna-light, #E8E0D4);
+  color: var(--color-vermilion, #C63C32);
+}
+
+.petland-cal-title-btn:focus-visible {
+  outline: 2px solid var(--color-vermilion, #C63C32);
+  outline-offset: 1px;
+}
+
+.petland-cal-title-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--color-gold, #B28A4A);
+  transition: transform 0.2s ease;
+}
+
+.petland-calendar-dropdown.mode-monthyear .petland-cal-title-chevron {
+  transform: rotate(180deg);
+  color: var(--color-vermilion, #C63C32);
+}
+
+.petland-cal-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm, 4px);
+  border: 1px solid var(--color-suna-light, #E8E0D4);
+  background: var(--color-washi-light, #FBF9F4);
+  color: var(--color-sumi, #1D1D1B);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.petland-cal-nav-btn:hover {
+  background: var(--color-suna-light, #F4EDE2);
+  border-color: var(--color-gold, #B28A4A);
+  color: var(--color-vermilion, #C63C32);
+}
+
+.petland-cal-nav-btn:focus-visible {
+  outline: 2px solid var(--color-vermilion, #C63C32);
+  outline-offset: 1px;
+}
+
+/* ── 4. VISTA DE DÍAS (CALENDARIO MENSUAL) ────────────────────────────────── */
+.petland-cal-days-view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.petland-calendar-dropdown.mode-monthyear .petland-cal-days-view {
+  display: none !important;
+}
+
+/* Días de la semana (Lunes a Domingo) */
+.petland-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--color-gold, #B28A4A);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 0 4px 0;
+  user-select: none;
+}
+
+.petland-cal-weekdays span {
+  display: inline-block;
+  text-align: center;
+}
+
+/* Cuadrícula de Días */
+.petland-cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.petland-cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans, "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 0.81rem;
+  font-weight: 500;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-sumi, #1D1D1B);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  user-select: none;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.petland-cal-day:hover:not(.disabled):not(.selected) {
+  background: var(--color-suna-light, #F4EDE2);
+  border-color: var(--color-suna, #D8CDBB);
+  color: var(--color-sumi, #1D1D1B);
+}
+
+.petland-cal-day:focus-visible {
+  outline: 2px solid var(--color-vermilion, #C63C32);
+  outline-offset: 1px;
+}
+
+/* Día de hoy */
+.petland-cal-day.today:not(.selected) {
+  border-color: var(--color-vermilion, #C63C32);
+  font-weight: 700;
+  color: var(--color-vermilion, #C63C32);
+  background: rgba(198, 60, 50, 0.04);
+}
+
+/* Día seleccionado */
+.petland-cal-day.selected {
+  background: var(--color-vermilion, #C63C32) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  border-color: var(--color-vermilion, #C63C32) !important;
+  box-shadow: 0 2px 6px rgba(198, 60, 50, 0.35);
+}
+
+/* Días de otros meses */
+.petland-cal-day.other-month {
+  color: #B5ADA1;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.petland-cal-day.other-month:hover:not(.disabled) {
+  background: rgba(227, 217, 198, 0.3);
+  color: var(--color-sumi, #1D1D1B);
+  opacity: 1;
+}
+
+/* Días deshabilitados por min/max */
+.petland-cal-day.disabled {
+  color: #D8D2C7 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  opacity: 0.45;
+}
+
+/* ── 5. VISTA DE SELECCIÓN DIRECTA DE MES Y AÑO ──────────────────────────── */
+.petland-cal-monthyear-view {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.petland-calendar-dropdown.mode-monthyear .petland-cal-monthyear-view {
+  display: flex !important;
+}
+
+/* Barra de Año */
+.petland-cal-year-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--color-washi-light, #FBF9F4);
+  border: 1px solid var(--color-suna-light, #E8E0D4);
+  border-radius: var(--radius-sm, 4px);
+  padding: 4px 6px;
+}
+
+.petland-cal-year-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-sumi, #1D1D1B);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  transition: all 0.15s ease;
+  padding: 0;
+}
+
+.petland-cal-year-btn:hover {
+  background: var(--color-suna-light, #F4EDE2);
+  color: var(--color-vermilion, #C63C32);
+}
+
+.petland-cal-year-select {
+  font-family: var(--font-serif, "DM Serif Display", Georgia, serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-sumi, #1D1D1B);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  text-align: center;
+  outline: none;
+  border-radius: 4px;
+}
+
+.petland-cal-year-select:focus-visible {
+  outline: 2px solid var(--color-vermilion, #C63C32);
+}
+
+/* Cuadrícula de 12 Meses */
+.petland-cal-months-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.petland-cal-month-btn {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-sumi, #1D1D1B);
+  background: var(--color-washi-light, #FBF9F4);
+  border: 1px solid var(--color-suna-light, #E8E0D4);
+  border-radius: var(--radius-sm, 4px);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.petland-cal-month-btn:hover:not(.disabled):not(.active) {
+  background: var(--color-suna-light, #F4EDE2);
+  border-color: var(--color-gold, #B28A4A);
+  color: var(--color-vermilion, #C63C32);
+}
+
+.petland-cal-month-btn.active {
+  background: var(--color-vermilion, #C63C32) !important;
+  color: #FFFFFF !important;
+  border-color: var(--color-vermilion, #C63C32) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(198, 60, 50, 0.35);
+}
+
+.petland-cal-month-btn.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+  color: #D8D2C7;
+}
+
+.petland-cal-month-btn:focus-visible {
+  outline: 2px solid var(--color-vermilion, #C63C32);
+  outline-offset: 1px;
+}
+
+/* ── 6. PIE DEL CALENDARIO: ACCIONES ──────────────────────────────────────── */
+.petland-cal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-suna-light, #E8E0D4);
+  font-size: 0.74rem;
+}
+
+.petland-cal-btn-text {
+  background: none;
+  border: none;
+  color: var(--color-gold, #B28A4A);
+  font-weight: 700;
+  font-size: 0.76rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.petland-cal-btn-text:hover {
+  color: var(--color-vermilion, #C63C32);
+  background: var(--color-washi-light, #FBF9F4);
+}
+
+.petland-cal-btn-text:focus-visible {
+  outline: 2px solid var(--color-gold, #B28A4A);
+}
+
+.petland-cal-btn-close {
+  background: none;
+  border: none;
+  color: var(--color-muted, #7C766E);
+  font-size: 0.76rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.petland-cal-btn-close:hover {
+  color: var(--color-sumi, #1D1D1B);
+  background: var(--color-washi-light, #FBF9F4);
+}
+
+.petland-cal-btn-close:focus-visible {
+  outline: 2px solid var(--color-muted, #7C766E);
+}
+
+/* ── 7. INTEGRACIÓN CON FILTROS Y TOOLBARS ────────────────────────────────── */
+.toolbar-filters .petland-date-input,
+.toolbar .petland-date-input,
+input.select-filter.petland-date-input,
+input.disp-date-input.petland-date-input {
+  width: 154px !important;
+  height: 40px !important;
+  box-sizing: border-box;
+}
+
+.rep-custom-dates .petland-datepicker-wrap input.rep-date-input {
+  width: 145px !important;
+  height: 40px !important;
+  box-sizing: border-box;
+}
+
+/* Asegurar que las tarjetas de cliente / administración no fuercen scroll por z-index */
+.panel-card,
+.portal-card {
+  position: relative;
+}
+
+/* ── 8. AJUSTES RESPONSIVOS ──────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .petland-calendar-dropdown {
+    width: 280px;
+    max-width: calc(100vw - 20px);
+    padding: 10px 12px;
+  }
+  .rep-custom-dates .petland-datepicker-wrap {
+    width: 100% !important;
+  }
+  .rep-custom-dates .petland-datepicker-wrap input.rep-date-input {
+    width: 100% !important;
+  }
+  .toolbar-filters .petland-datepicker-wrap {
+    width: 100% !important;
+  }
+  .toolbar-filters .petland-date-input {
+    width: 100% !important;
+  }
+}

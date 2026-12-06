@@ -1,0 +1,4699 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Veterinario — Clínica Pet Land</title>
+    <meta
+      name="description"
+      content="Gestión médica, consultas, fichas clínicas, tratamientos y recetas veterinarias en Pet Land."
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="assets/images/logo/logo-petland-seal.png?v=20260917-favicon"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="css/panel-cliente.css?v=20260916-vet-f5-no-flicker-v3"
+    />
+    <link
+      rel="stylesheet"
+      href="css/panel-veterinario.css?v=20261117-vet-table-msg-v1"
+    />
+    <link
+      rel="stylesheet"
+      href="css/petland-datepicker.css?v=20261028-fase14-3-v1"
+    />
+    <link
+      rel="stylesheet"
+      href="css/profile-dropdown.css?v=20260916-vet-f5-no-flicker-v3"
+    />
+    <style>
+      body.panel-preload-hidden {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+    </style>
+    <script>
+      // Control de restauración de scroll nativo y F5 SPA en Panel Veterinario
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      (function () {
+        try {
+          var hash = (window.location.hash || "").replace("#", "").trim();
+          var stored =
+            sessionStorage.getItem("petland_vet_active_section") ||
+            localStorage.getItem("petland_vet_active_section") ||
+            sessionStorage.getItem("vet_seccion_activa") ||
+            localStorage.getItem("vet_seccion_activa") ||
+            sessionStorage.getItem("vet_active_section");
+          var raw = (hash || stored || "inicio").replace("seccion-", "");
+          var valid = [
+            "inicio",
+            "citas",
+            "pacientes",
+            "fichas",
+            "tratamientos",
+            "historial",
+            "reportes",
+            "mensajeria",
+            "perfil",
+            "configuracion",
+          ];
+          var canonical = valid.indexOf(raw) !== -1 ? raw : "inicio";
+          window.__PETLAND_VET_INIT_SEC__ = canonical;
+          window.__VET_INIT_SEC__ = canonical;
+
+          var savedY =
+            sessionStorage.getItem("petland_vet_scroll_y") ||
+            localStorage.getItem("petland_vet_scroll_y");
+          var targetY =
+            savedY !== null && !isNaN(Number(savedY))
+              ? Math.max(0, parseInt(savedY, 10))
+              : 0;
+          window.__PETLAND_VET_TARGET_Y__ = targetY;
+
+          var styleEl = document.createElement("style");
+          styleEl.id = "petland-vet-f5-style";
+          var cssText = "";
+          if (canonical !== "inicio") {
+            cssText += "#seccion-inicio { display: none !important; }\n";
+            cssText +=
+              "#seccion-" +
+              canonical +
+              " { display: block !important;" +
+              (targetY > 0
+                ? " min-height: calc(100vh + " +
+                  (targetY + 150) +
+                  "px) !important;"
+                : "") +
+              " }\n";
+            cssText +=
+              "#nav-seccion-inicio { background: transparent !important; color: var(--color-sumi, #1d1d1b) !important; font-weight: 600 !important; box-shadow: none !important; }\n";
+            cssText +=
+              "#nav-seccion-inicio svg { color: var(--color-muted, #7c766e) !important; stroke: var(--color-muted, #7c766e) !important; }\n";
+            cssText +=
+              "#nav-seccion-" +
+              canonical +
+              " { background: var(--color-vermilion, #c63c32) !important; color: #ffffff !important; font-weight: 700 !important; box-shadow: 0 4px 12px rgba(198, 60, 50, 0.25) !important; }\n";
+            cssText +=
+              "#nav-seccion-" +
+              canonical +
+              " svg { color: #ffffff !important; stroke: #ffffff !important; }\n";
+          } else {
+            cssText +=
+              "#seccion-inicio { display: block !important;" +
+              (targetY > 0
+                ? " min-height: calc(100vh + " +
+                  (targetY + 150) +
+                  "px) !important;"
+                : "") +
+              " }\n";
+            cssText +=
+              "#nav-seccion-inicio { background: var(--color-vermilion, #c63c32) !important; color: #ffffff !important; font-weight: 700 !important; box-shadow: 0 4px 12px rgba(198, 60, 50, 0.25) !important; }\n";
+            cssText +=
+              "#nav-seccion-inicio svg { color: #ffffff !important; stroke: #ffffff !important; }\n";
+          }
+          if (cssText) {
+            styleEl.textContent = cssText;
+            document.head.appendChild(styleEl);
+          }
+
+          if (targetY > 0) {
+            window.scrollTo(0, targetY);
+            document.documentElement.scrollTop = targetY;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="panel-preload-hidden">
+    <script>
+      (function () {
+        try {
+          var targetY = window.__PETLAND_VET_TARGET_Y__;
+          if (targetY && targetY > 0) {
+            window.scrollTo(0, targetY);
+            document.documentElement.scrollTop = targetY;
+            if (document.body) document.body.scrollTop = targetY;
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <div class="portal">
+      <!-- Sidebar Medico Veterinario -->
+      <aside
+        class="sidebar"
+        id="sidebar"
+        aria-label="Menú principal veterinario"
+      >
+        <!-- Fondo Washi, Bambú y Fuji en Sidebar -->
+        <div class="sidebar-bg-decor" aria-hidden="true">
+          <div class="sidebar-washi-layer"></div>
+          <div class="sidebar-fuji-bottom">
+            <svg
+              viewBox="0 0 260 90"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 90 L110 35 C120 28 140 28 150 35 L240 90 Z"
+                fill="#26364A"
+                fill-opacity="0.3"
+              />
+              <path
+                d="M110 35 C120 28 140 28 150 35 L140 45 C130 42 125 42 115 45 Z"
+                fill="#FFFDF8"
+                fill-opacity="0.6"
+              />
+            </svg>
+          </div>
+          <div class="sidebar-bamboo-bottom">
+            <svg
+              viewBox="0 0 70 100"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 100 L20 60 M20 58 L20 20"
+                stroke="#65745A"
+                stroke-width="2"
+                stroke-linecap="round"
+                opacity="0.4"
+              />
+              <path
+                d="M20 40 Q35 34 45 38 Q32 44 20 40 Z"
+                fill="#65745A"
+                fill-opacity="0.4"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Cabecera del Sidebar con Logo Oficial Pet Land -->
+        <div class="sidebar-header">
+          <a
+            href="index.html"
+            class="brand"
+            title="Ir al sitio público de Pet Land"
+          >
+            <div class="brand-seal" aria-hidden="true">
+              <img
+                src="assets/images/logo/logo-petland-seal.png"
+                alt="Sello Oficial Pet Land"
+                width="40"
+                height="40"
+              />
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">PET <em>LAND</em></span>
+              <span class="brand-sub">CLÍNICA VETERINARIA</span>
+            </div>
+          </a>
+          <span class="badge-role">Médico</span>
+        </div>
+
+        <!-- Sello japonés decorativo en sidebar -->
+        <div class="sidebar-vet-seal">
+          <div class="seal-box">獣医</div>
+          <div class="seal-info">
+            <strong>PORTAL MÉDICO</strong>
+            <span>Atención Veterinaria</span>
+          </div>
+        </div>
+
+        <!-- Menú de Navegación -->
+        <nav class="sidebar-nav">
+          <span class="sidebar-nav-heading">Principal</span>
+          <a
+            href="#seccion-inicio"
+            class="sidebar-link active"
+            id="nav-seccion-inicio"
+            onclick="cambiarSeccionVeterinario('inicio', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            Inicio
+          </a>
+          <a
+            href="#seccion-citas"
+            class="sidebar-link"
+            id="nav-seccion-citas"
+            onclick="cambiarSeccionVeterinario('citas', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Agenda / Citas
+          </a>
+          <a
+            href="#seccion-pacientes"
+            class="sidebar-link"
+            id="nav-seccion-pacientes"
+            onclick="cambiarSeccionVeterinario('pacientes', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"
+              />
+              <path
+                d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"
+              />
+              <path d="M8 14v.5" />
+              <path d="M16 14v.5" />
+              <path d="M11.25 16.25h1.5L12 17l-.75-.75Z" />
+              <path
+                d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309m-9.243-6.082A8.801 8.801 0 0 1 12 5c.78 0 1.5.108 2.161.306"
+              />
+            </svg>
+            Pacientes / Mascotas
+          </a>
+          <a
+            href="#seccion-fichas"
+            class="sidebar-link"
+            id="nav-seccion-fichas"
+            onclick="cambiarSeccionVeterinario('fichas', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
+            </svg>
+            Ficha Clínica
+          </a>
+          <a
+            href="#seccion-tratamientos"
+            class="sidebar-link"
+            id="nav-seccion-tratamientos"
+            onclick="cambiarSeccionVeterinario('tratamientos', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <line x1="12" y1="8" x2="12" y2="14" />
+              <line x1="9" y1="11" x2="15" y2="11" />
+            </svg>
+            Vacunas & Tratamientos
+          </a>
+          <a
+            href="#seccion-historial"
+            class="sidebar-link"
+            id="nav-seccion-historial"
+            onclick="cambiarSeccionVeterinario('historial', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            Historial Clínico
+          </a>
+
+          <div class="sidebar-sep"></div>
+          <span class="sidebar-nav-heading">Gestión</span>
+
+          <a
+            href="#seccion-reportes"
+            class="sidebar-link"
+            id="nav-seccion-reportes"
+            onclick="cambiarSeccionVeterinario('reportes', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            Reportes Clínicos
+          </a>
+          <a
+            href="#seccion-mensajeria"
+            class="sidebar-link"
+            id="nav-seccion-mensajeria"
+            onclick="cambiarSeccionVeterinario('mensajeria', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            Mensajería & Avisos
+          </a>
+
+          <a
+            href="#seccion-perfil"
+            class="sidebar-link"
+            id="nav-seccion-perfil"
+            onclick="cambiarSeccionVeterinario('perfil', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            Mi Perfil
+          </a>
+          <a
+            href="#seccion-configuracion"
+            class="sidebar-link"
+            id="nav-seccion-configuracion"
+            onclick="cambiarSeccionVeterinario('configuracion', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
+            Configuración
+          </a>
+
+          <div class="sidebar-sep"></div>
+        </nav>
+        <script>
+          (function () {
+            try {
+              var sec = window.__PETLAND_VET_INIT_SEC__ || "inicio";
+              if (sec && sec !== "inicio") {
+                var ini = document.getElementById("nav-seccion-inicio");
+                if (ini) ini.classList.remove("active");
+                var target = document.getElementById("nav-seccion-" + sec);
+                if (target) target.classList.add("active");
+              }
+            } catch (e) {}
+          })();
+        </script>
+
+        <div class="sidebar-footer">
+          <!-- 1. Cerrar sesión -->
+          <a
+            href="login.html"
+            class="vet-logout-btn"
+            id="btn-logout-vet"
+            onclick="cerrarSesionVeterinario(event)"
+            title="Cerrar sesión de médico veterinario"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Cerrar sesión</span>
+          </a>
+
+          <!-- 2. Firma Japonesa -->
+          <div class="sidebar-signature">富士山・桜・PET LAND</div>
+
+          <div class="sidebar-footer-sep"></div>
+
+          <!-- 3. Usuario Conectado (Dinámico) -->
+          <div class="sidebar-user-card">
+            <div class="sidebar-avatar" id="sidebar-user-avatar">MV</div>
+            <div class="sidebar-user-info">
+              <h4 id="sidebar-user-name">Médico Veterinario</h4>
+              <span id="sidebar-user-email">Médico Veterinario</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="main">
+        <header class="topbar">
+          <!-- Izquierda: Toggle Sidebar + Saludo -->
+          <div class="topbar-left">
+            <button
+              class="sidebar-toggle"
+              id="sidebar-toggle"
+              aria-label="Abrir menú"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div class="topbar-welcome">
+              <span class="topbar-welcome-paw" aria-hidden="true">🐾</span>
+              <span class="topbar-welcome-text" id="topbar-dr-nombre"
+                >Hola, Médico Veterinario</span
+              >
+            </div>
+            <!-- Título dinámico para accesibilidad/JS -->
+            <h1 id="topbar-title" style="display: none">Panel principal</h1>
+          </div>
+
+          <!-- Centro: Breadcrumb Central Matemáticamente Centrado -->
+          <div class="topbar-center">
+            <div class="topbar-breadcrumb">
+              <span class="breadcrumb-label">PORTAL MÉDICO VETERINARIO</span>
+              <span class="breadcrumb-sep">/</span>
+              <span class="breadcrumb-current" id="topbar-breadcrumb-sec"
+                >INICIO</span
+              >
+            </div>
+          </div>
+
+          <!-- Derecha: Calendario + Notificaciones + Avatar Usuario -->
+          <div class="topbar-actions">
+            <!-- Botón Calendario / Agenda Rápida -->
+            <button
+              type="button"
+              class="btn-agendar-topbar"
+              id="btn-topbar-citas"
+              onclick="abrirModalAgendaRapidaVet(event)"
+              title="Ver agenda médica del día"
+              aria-label="Ver agenda médica del día"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </button>
+
+            <!-- Centro de Notificaciones del Veterinario -->
+            <div class="vet-notif-wrapper" id="vet-notif-wrapper">
+              <button
+                type="button"
+                class="btn-agendar-topbar btn-notif-topbar"
+                id="topbar-btn-notif"
+                onclick="toggleNotificacionesVeterinario(event)"
+                aria-label="Alertas y notificaciones clínicas"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="Alertas y notificaciones clínicas"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                <span
+                  class="topbar-badge-count"
+                  id="topbar-notif-count"
+                  style="display: none"
+                  >0</span
+                >
+              </button>
+
+              <!-- Popover de Notificaciones -->
+              <div
+                class="vet-notif-popover"
+                id="vet-notif-popover"
+                role="dialog"
+                aria-label="Panel de alertas y notificaciones clínicas"
+              >
+                <div class="vet-notif-header">
+                  <div class="vet-notif-header-title">
+                    <h4>Notificaciones</h4>
+                    <span
+                      class="vet-notif-badge-pill"
+                      id="vet-notif-header-count"
+                      >Al día</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    class="vet-notif-link-btn"
+                    id="vet-notif-btn-all"
+                    onclick="
+                      cambiarSeccionVeterinario('citas', event);
+                      cerrarNotificacionesVeterinario();
+                    "
+                    title="Ver agenda completa"
+                  >
+                    Ver agenda
+                  </button>
+                </div>
+                <div
+                  class="vet-notif-list"
+                  id="vet-notif-list"
+                  role="feed"
+                  aria-busy="false"
+                >
+                  <div class="vet-notif-state-box">
+                    <div class="vet-notif-spinner"></div>
+                    <span>Cargando notificaciones...</span>
+                  </div>
+                </div>
+                <div class="vet-notif-footer" id="vet-notif-footer">
+                  <button
+                    type="button"
+                    class="vet-notif-footer-btn"
+                    id="vet-notif-btn-read-all"
+                    onclick="marcarNotificacionesLeidasVeterinario(event)"
+                  >
+                    Marcar todas como leídas
+                  </button>
+                  <button
+                    type="button"
+                    class="vet-notif-footer-btn"
+                    id="vet-notif-btn-clear-read"
+                    onclick="confirmarLimpiarLeidasVeterinario(event)"
+                  >
+                    Limpiar leídas
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Perfil Veterinario Dropdown -->
+            <div
+              class="topbar-user-dropdown-wrapper"
+              id="vet-profile-dropdown-wrapper"
+            >
+              <button
+                type="button"
+                class="topbar-user-badge topbar-user-btn"
+                id="vet-profile-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="Mi perfil y opciones"
+              >
+                <div class="topbar-user-avatar" id="topbar-user-avatar">MV</div>
+                <div class="topbar-user-meta">
+                  <span class="topbar-user-name" id="topbar-user-fullname"
+                    >Médico Veterinario</span
+                  >
+                  <span class="topbar-user-role">MÉDICO VETERINARIO</span>
+                </div>
+                <svg
+                  class="topbar-user-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="14"
+                  height="14"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+
+              <!-- Menú Desplegable -->
+              <div class="topbar-user-menu" id="vet-profile-menu" role="menu">
+                <button
+                  type="button"
+                  class="topbar-user-menu-item"
+                  id="vet-menu-perfil"
+                  role="menuitem"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span>Mi perfil</span>
+                </button>
+                <button
+                  type="button"
+                  class="topbar-user-menu-item topbar-user-menu-item-danger"
+                  id="vet-menu-logout"
+                  role="menuitem"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Cerrar sesión</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- Fondo Decorativo Japonés (Segundo Plano) -->
+          <div class="content-bg-decor" aria-hidden="true">
+            <div class="decor-seigaiha-top-right"></div>
+            <div class="decor-fuji-silhouette"></div>
+            <div class="decor-sakura-bottom-left"></div>
+          </div>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 1: INICIO (Dashboard Veterinario Principal)
+                 ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-inicio" class="panel-section active">
+            <!-- ── HERO PRINCIPAL DE BIENVENIDA (Composición Japonesa Editorial) ── -->
+            <div class="jp-welcome-hero" style="margin-bottom: 24px">
+              <div class="welcome-shoji-corner-tl" aria-hidden="true"></div>
+              <div class="welcome-shoji-corner-br" aria-hidden="true"></div>
+
+              <div class="jp-welcome-content">
+                <span class="welcome-kicker"
+                  >PORTAL MÉDICO VETERINARIO ／ ようこそ</span
+                >
+                <h2 class="welcome-title-jp" id="dash-dr-welcome-heading">
+                  Bienvenido(a), <em id="dash-dr-title">Dr. Médico</em>
+                </h2>
+                <p class="welcome-lead">
+                  Tu espacio profesional para gestionar la atención médica y el
+                  cuidado de tus pacientes.
+                </p>
+                <div class="welcome-divider" aria-hidden="true"></div>
+                <p class="welcome-desc">
+                  Revisa tus consultas programadas, actualiza fichas clínicas,
+                  supervisa tratamientos activos y esquemas de vacunación con
+                  dedicación y excelencia médica.
+                </p>
+                <div class="welcome-hero-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    onclick="cambiarSeccionVeterinario('seccion-citas', event)"
+                  >
+                    VER AGENDA DE HOY →
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    onclick="
+                      cambiarSeccionVeterinario('seccion-pacientes', event)
+                    "
+                  >
+                    VER PACIENTES →
+                  </button>
+                </div>
+              </div>
+
+              <!-- Ilustración Japonesa: Sol Rojo, Monte Fuji, Sakura, Aves y Siluetas -->
+              <div class="jp-welcome-artwork" aria-hidden="true">
+                <svg
+                  viewBox="0 0 340 180"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <!-- Sol Naciente Rojo Suave -->
+                  <circle
+                    cx="240"
+                    cy="80"
+                    r="48"
+                    fill="#C63C32"
+                    fill-opacity="0.16"
+                  />
+
+                  <!-- Silueta Monte Fuji Tenue -->
+                  <path
+                    d="M120 180 L230 65 C240 55 260 55 270 65 L340 180 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M230 65 C240 55 260 55 270 65 L260 85 C250 80 245 80 235 85 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.6"
+                  />
+
+                  <!-- Ondas Seigaiha en Base -->
+                  <path
+                    d="M80 180 C110 165 140 170 170 165 C200 160 230 170 260 165 L340 180 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.2"
+                  />
+
+                  <!-- Ramas de Sakura -->
+                  <path
+                    d="M340 10 C290 25 240 35 190 70 M270 22 C240 5 210 10 180 25"
+                    stroke="#5B4638"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    opacity="0.35"
+                  />
+                  <circle
+                    cx="190"
+                    cy="70"
+                    r="5"
+                    fill="#C63C32"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="210"
+                    cy="10"
+                    r="5.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.6"
+                  />
+                  <circle
+                    cx="250"
+                    cy="30"
+                    r="4.5"
+                    fill="#F2C9C1"
+                    fill-opacity="0.7"
+                  />
+
+                  <!-- Siluetas de Perro y Gato -->
+                  <path
+                    d="M40 175 C40 150 55 145 65 135 C70 130 75 130 80 135 C88 142 90 160 90 175 Z"
+                    fill="#2D2A26"
+                    fill-opacity="0.25"
+                  />
+                  <path
+                    d="M95 175 C95 158 105 152 112 146 C115 142 118 142 120 146 C125 152 128 165 128 175 Z"
+                    fill="#B28A4A"
+                    fill-opacity="0.3"
+                  />
+
+                  <!-- Pequeños Pájaros en Vuelo -->
+                  <path
+                    d="M140 40 Q145 35 150 40 Q155 35 160 40"
+                    stroke="#5B4638"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M165 50 Q169 46 173 50 Q177 46 181 50"
+                    stroke="#5B4638"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    opacity="0.35"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- ── CABECERA RESUMEN DE LA JORNADA ── -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-seal">
+                  <span
+                    class="vet-seal-vertical"
+                    title="Actividad Clínica Oficial"
+                  >
+                    <span>診</span><span>療</span>
+                  </span>
+                </div>
+                <h2 class="panel-header-title">Resumen de la jornada</h2>
+                <p class="panel-header-subtitle">
+                  Indicadores de actividad médica y consultas programadas para
+                  hoy
+                </p>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.12"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.05"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.18"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60 M225 21 C200 7 175 11 150 23"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.35"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="210"
+                    cy="30"
+                    r="4"
+                    fill="#F2C9C1"
+                    fill-opacity="0.6"
+                  />
+                  <path
+                    d="M130 35 Q135 30 140 35 Q145 30 150 35"
+                    stroke="#5B4638"
+                    stroke-width="1.1"
+                    stroke-linecap="round"
+                    opacity="0.35"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- 5 TARJETAS KPI EN TIEMPO REAL -->
+            <div class="vet-kpi-grid">
+              <!-- KPI 1: Citas de Hoy -->
+              <a
+                href="#seccion-citas"
+                class="vet-kpi-card"
+                onclick="cambiarSeccionVeterinario('seccion-citas', event)"
+              >
+                <div class="vet-kpi-top">
+                  <span class="vet-kpi-badge-num">01</span>
+                  <div class="vet-kpi-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-kpi-value-row">
+                  <span class="vet-kpi-number" id="kpi-citas-hoy">00</span>
+                </div>
+                <div class="vet-kpi-info">
+                  <h4>CITAS DE HOY</h4>
+                  <span>Total programadas hoy</span>
+                </div>
+              </a>
+
+              <!-- KPI 2: Pendientes -->
+              <a
+                href="#seccion-citas"
+                class="vet-kpi-card"
+                onclick="cambiarSeccionVeterinario('seccion-citas', event)"
+              >
+                <div class="vet-kpi-top">
+                  <span class="vet-kpi-badge-num">02</span>
+                  <div
+                    class="vet-kpi-icon"
+                    style="color: var(--color-gold)"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-kpi-value-row">
+                  <span
+                    class="vet-kpi-number"
+                    id="kpi-citas-pendientes"
+                    style="color: var(--color-gold)"
+                    >00</span
+                  >
+                </div>
+                <div class="vet-kpi-info">
+                  <h4>PENDIENTES DE HOY</h4>
+                  <span>Por atender hoy</span>
+                </div>
+              </a>
+
+              <!-- KPI 3: Pacientes Atendidos -->
+              <a
+                href="#seccion-citas"
+                class="vet-kpi-card"
+                onclick="cambiarSeccionVeterinario('seccion-citas', event)"
+              >
+                <div class="vet-kpi-top">
+                  <span class="vet-kpi-badge-num">03</span>
+                  <div
+                    class="vet-kpi-icon"
+                    style="color: var(--color-koke)"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-kpi-value-row">
+                  <span
+                    class="vet-kpi-number"
+                    id="kpi-pacientes-atendidos"
+                    style="color: var(--color-koke)"
+                    >00</span
+                  >
+                </div>
+                <div class="vet-kpi-info">
+                  <h4>PACIENTES ATENDIDOS HOY</h4>
+                  <span>Atenciones completadas hoy</span>
+                </div>
+              </a>
+
+              <!-- KPI 4: Urgencias -->
+              <a
+                href="#seccion-citas"
+                class="vet-kpi-card"
+                onclick="cambiarSeccionVeterinario('seccion-citas', event)"
+              >
+                <div class="vet-kpi-top">
+                  <span class="vet-kpi-badge-num">04</span>
+                  <div
+                    class="vet-kpi-icon"
+                    style="color: var(--color-vermilion)"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <polygon
+                        points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-kpi-value-row">
+                  <span
+                    class="vet-kpi-number"
+                    id="kpi-urgencias-hoy"
+                    style="color: var(--color-vermilion)"
+                    >00</span
+                  >
+                </div>
+                <div class="vet-kpi-info">
+                  <h4>URGENCIAS DE HOY</h4>
+                  <span>Atenciones urgentes hoy</span>
+                </div>
+              </a>
+
+              <!-- KPI 5: Recordatorios -->
+              <a
+                href="#seccion-fichas"
+                class="vet-kpi-card"
+                onclick="scrollToAlertas(event)"
+              >
+                <div class="vet-kpi-top">
+                  <span class="vet-kpi-badge-num">05</span>
+                  <div class="vet-kpi-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-kpi-value-row">
+                  <span class="vet-kpi-number" id="kpi-recordatorios">00</span>
+                </div>
+                <div class="vet-kpi-info">
+                  <h4>RECORDATORIOS</h4>
+                  <span>Tareas clínicas</span>
+                </div>
+              </a>
+            </div>
+
+            <!-- GRILLA PRINCIPAL: AGENDA DE HOY (Izq) + PACIENTES RECIENTES & ALERTAS (Der) -->
+            <div class="vet-dashboard-columns">
+              <!-- Columna Izquierda: Agenda de Hoy -->
+              <div class="panel-card" style="padding: 22px 24px">
+                <div
+                  class="panel-card-header"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    margin-bottom: 16px;
+                    padding-bottom: 12px;
+                  "
+                >
+                  <div>
+                    <h2>Agenda de hoy</h2>
+                    <p class="panel-subtitle">
+                      Pacientes citados para atención durante la jornada actual
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    onclick="cambiarSeccionVeterinario('seccion-citas', event)"
+                  >
+                    Ver calendario →
+                  </button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table" id="agenda-hoy-table">
+                    <thead>
+                      <tr>
+                        <th>Hora</th>
+                        <th>Paciente</th>
+                        <th>Tutor / Cliente</th>
+                        <th>Servicio / Motivo</th>
+                        <th>Estado</th>
+                        <th style="text-align: right">Acción</th>
+                      </tr>
+                    </thead>
+                    <tbody id="agenda-hoy-tbody">
+                      <tr>
+                        <td
+                          colspan="6"
+                          style="
+                            text-align: center;
+                            padding: 24px;
+                            color: var(--color-muted);
+                          "
+                        >
+                          Cargando agenda de hoy...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Columna Derecha: Pacientes Recientes & Alertas Importantes -->
+              <div style="display: flex; flex-direction: column; gap: 24px">
+                <!-- 1. Pacientes Recientes -->
+                <div class="panel-card" style="padding: 20px">
+                  <div
+                    class="panel-card-header"
+                    style="
+                      margin-bottom: 12px;
+                      padding-bottom: 10px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: space-between;
+                    "
+                  >
+                    <div>
+                      <h2 style="font-size: 1.05rem">Pacientes recientes</h2>
+                      <p class="panel-subtitle" style="font-size: 0.74rem">
+                        Últimos pacientes atendidos
+                      </p>
+                    </div>
+                  </div>
+                  <div
+                    class="vet-recent-patients-list"
+                    id="dash-pacientes-recientes-list"
+                  >
+                    <div
+                      style="
+                        text-align: center;
+                        padding: 18px;
+                        color: var(--color-muted);
+                        font-size: 0.8rem;
+                      "
+                    >
+                      Cargando pacientes recientes...
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      margin-top: 14px;
+                      text-align: center;
+                      padding-top: 10px;
+                      border-top: 1px solid var(--color-suna-light);
+                    "
+                  >
+                    <a
+                      href="#seccion-pacientes"
+                      onclick="
+                        cambiarSeccionVeterinario('seccion-pacientes', event)
+                      "
+                      class="vet-link-ver-todos"
+                      style="
+                        font-size: 0.8rem;
+                        font-weight: 700;
+                        color: var(--color-vermilion, #c63c32);
+                        text-decoration: none;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 4px;
+                      "
+                    >
+                      Ver todos los pacientes →
+                    </a>
+                  </div>
+                </div>
+
+                <!-- 2. Alertas Importantes -->
+                <div
+                  class="panel-card"
+                  id="card-alertas-clinicas"
+                  style="padding: 20px"
+                >
+                  <div
+                    class="panel-card-header"
+                    style="
+                      margin-bottom: 12px;
+                      padding-bottom: 10px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: space-between;
+                    "
+                  >
+                    <div>
+                      <h2 style="font-size: 1.05rem">Alertas importantes</h2>
+                      <p class="panel-subtitle" style="font-size: 0.74rem">
+                        Situaciones clínicas que requieren atención
+                      </p>
+                    </div>
+                    <span
+                      class="badge badge-warning"
+                      id="dash-alertas-total-badge"
+                      style="font-size: 0.7rem"
+                      >0 alertas</span
+                    >
+                  </div>
+                  <div class="vet-alerts-list" id="dash-alertas-list">
+                    <div
+                      class="empty-state-compact"
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 6px;
+                        padding: 20px 14px;
+                        text-align: center;
+                        color: var(--color-muted);
+                        background: var(--color-washi-light);
+                        border: 1px dashed var(--color-suna);
+                        border-radius: var(--radius-sm);
+                      "
+                    >
+                      <div style="font-size: 1.3rem" aria-hidden="true">✓</div>
+                      <strong
+                        style="color: var(--color-sumi); font-size: 0.84rem"
+                        >Sin alertas pendientes</strong
+                      >
+                      <span style="font-size: 0.76rem; line-height: 1.3"
+                        >No hay situaciones que requieran atención en este
+                        momento.</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 2: AGENDA / CITAS
+                 ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-citas" class="panel-section">
+            <!-- Cabecera Editorial Japonesa -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <span class="vet-seal-vertical" title="Agenda Médica Oficial">
+                    <span>予</span><span>約</span>
+                  </span>
+                  <span class="panel-header-kicker">PET LAND ／ 予約</span>
+                </div>
+                <h1 class="panel-header-title">Agenda &amp; Citas Asignadas</h1>
+                <div class="panel-header-divider" aria-hidden="true"></div>
+                <p class="panel-header-subtitle">
+                  Gestión y control de consultas programadas para atención
+                  médica
+                </p>
+                <div class="panel-header-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    id="btn-nueva-cita"
+                    onclick="abrirModalNuevaCita(event)"
+                  >
+                    + NUEVA CITA
+                  </button>
+                </div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.15"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.08"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.6"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.25"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Toolbar de Filtros y Búsqueda -->
+            <div class="panel-card">
+              <!-- Toolbar con Filtros Funcionales -->
+              <div class="toolbar">
+                <div class="toolbar-filters" id="citas-toolbar-filters">
+                  <div class="search-input">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="citas-search-input"
+                      placeholder="Buscar por paciente, tutor o servicio..."
+                    />
+                  </div>
+                  <select
+                    class="select-filter"
+                    id="citas-estado-select"
+                  >
+                    <option value="all">Todos los estados</option>
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Confirmada">Confirmada</option>
+                    <option value="En atención">En atención</option>
+                    <option value="Completada">Completada</option>
+                    <option value="Cancelada">Cancelada</option>
+                    <option value="Reprogramada">Reprogramada</option>
+                  </select>
+                  <input
+                    type="text"
+                    class="select-filter petland-date-input"
+                    id="citas-fecha-input"
+                    placeholder="AAAA-MM-DD"
+                    autocomplete="off"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    id="btn-limpiar-filtros-citas-vet"
+                    onclick="limpiarFiltrosCitasVet()"
+                    title="Restablecer buscador, estado y fecha de citas"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
+                      ></path>
+                      <path d="M3 3v5h5"></path>
+                    </svg>
+                    Limpiar filtros
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table data-table-citas" id="citas-table">
+                  <thead>
+                    <tr>
+                      <th>Hora</th>
+                      <th>Paciente</th>
+                      <th>Tutor / Cliente</th>
+                      <th>Servicio / Motivo</th>
+                      <th>Estado</th>
+                      <th style="text-align: right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="citas-table-body">
+                    <tr>
+                      <td
+                        colspan="6"
+                        style="
+                          text-align: center;
+                          padding: 28px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Cargando citas médicas asignadas...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 3: PACIENTES / MASCOTAS
+                 ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-pacientes" class="panel-section">
+            <!-- Cabecera Editorial Japonesa -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <span
+                    class="vet-seal-vertical"
+                    title="Directorio Clínico Oficial"
+                  >
+                    <span>患</span><span>者</span>
+                  </span>
+                  <span class="panel-header-kicker">PET LAND ／ 患者</span>
+                </div>
+                <h1 class="panel-header-title">Directorio de Pacientes</h1>
+                <div class="panel-header-divider" aria-hidden="true"></div>
+                <p class="panel-header-subtitle">
+                  Directorio de mascotas registradas, tutores y expedientes
+                  clínicos
+                </p>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.15"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.08"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.6"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.25"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card" style="padding: 24px 28px">
+              <div class="vet-pacientes-toolbar">
+                <div class="vet-pacientes-search-row">
+                  <div class="search-input" style="flex: 1; min-width: 0">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="pacientes-search-input"
+                      placeholder="Buscar por nombre de mascota, especie, raza, tutor o microchip..."
+                      style="
+                        height: 42px;
+                        font-size: 0.88rem;
+                        border-radius: var(--radius-sm);
+                      "
+                      autocomplete="off"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    class="vet-btn-filtros"
+                    id="btn-toggle-filtros-pacientes"
+                    onclick="togglePanelFiltrosPacientes()"
+                    aria-expanded="false"
+                    aria-controls="panel-filtros-pacientes"
+                    title="Abrir u ocultar panel de filtros"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <line x1="4" y1="21" x2="4" y2="14"></line>
+                      <line x1="4" y1="10" x2="4" y2="3"></line>
+                      <line x1="12" y1="21" x2="12" y2="12"></line>
+                      <line x1="12" y1="8" x2="12" y2="3"></line>
+                      <line x1="20" y1="21" x2="20" y2="16"></line>
+                      <line x1="20" y1="12" x2="20" y2="3"></line>
+                      <line x1="1" y1="14" x2="7" y2="14"></line>
+                      <line x1="9" y1="8" x2="15" y2="8"></line>
+                      <line x1="17" y1="16" x2="23" y2="16"></line>
+                    </svg>
+                    <span>Filtros</span>
+                    <span
+                      class="vet-filtro-badge"
+                      id="pacientes-filtro-badge"
+                      style="display: none"
+                      >0</span
+                    >
+                  </button>
+                </div>
+
+                <!-- Panel Desplegable de Filtros -->
+                <div
+                  class="vet-filters-panel"
+                  id="panel-filtros-pacientes"
+                  style="display: none"
+                >
+                  <div class="vet-filters-grid">
+                    <div class="vet-filter-group">
+                      <label
+                        for="pacientes-filtro-especie"
+                        class="vet-filter-label"
+                        >Especie</label
+                      >
+                      <select
+                        id="pacientes-filtro-especie"
+                        class="select-filter select-filter-clean"
+                        onchange="renderizarPacientesGrid()"
+                      >
+                        <option value="all">Todas</option>
+                        <option value="Canino">Canino</option>
+                        <option value="Felino">Felino</option>
+                      </select>
+                    </div>
+
+                    <div class="vet-filter-group">
+                      <label
+                        for="pacientes-filtro-sexo"
+                        class="vet-filter-label"
+                        >Sexo</label
+                      >
+                      <select
+                        id="pacientes-filtro-sexo"
+                        class="select-filter select-filter-clean"
+                        onchange="renderizarPacientesGrid()"
+                      >
+                        <option value="all">Todos</option>
+                        <option value="Macho">Macho</option>
+                        <option value="Hembra">Hembra</option>
+                      </select>
+                    </div>
+
+                    <div class="vet-filter-group">
+                      <label
+                        for="pacientes-filtro-orden"
+                        class="vet-filter-label"
+                        >Orden alfabético</label
+                      >
+                      <select
+                        id="pacientes-filtro-orden"
+                        class="select-filter select-filter-clean"
+                        onchange="renderizarPacientesGrid()"
+                      >
+                        <option value="nombre-asc">Nombre A–Z</option>
+                        <option value="nombre-desc">Nombre Z–A</option>
+                      </select>
+                    </div>
+
+                    <div class="vet-filter-group vet-filter-group-actions">
+                      <button
+                        type="button"
+                        class="vet-btn-limpiar-filtros"
+                        id="btn-limpiar-filtros-pacientes"
+                        onclick="limpiarFiltrosPacientes()"
+                        title="Restablecer especie, sexo y orden conservando la búsqueda"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="14"
+                          height="14"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
+                          ></path>
+                          <path d="M3 3v5h5"></path>
+                        </svg>
+                        Limpiar filtros
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Barra de Contador -->
+                <div class="vet-pacientes-meta-bar">
+                  <div class="vet-pacientes-counter" id="pacientes-counter">
+                    Cargando directorio de pacientes...
+                  </div>
+                </div>
+              </div>
+
+              <div class="vet-patients-grid" id="pacientes-grid">
+                <div
+                  id="pacientes-loading-msg"
+                  style="
+                    grid-column: 1/-1;
+                    text-align: center;
+                    padding: 36px 16px;
+                    color: var(--color-muted);
+                    font-weight: 500;
+                  "
+                >
+                  Cargando directorio de pacientes...
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 4: FICHA CLÍNICA
+                 ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-fichas" class="panel-section">
+            <!-- Cabecera Editorial Japonesa -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <span class="vet-seal-vertical" title="Expediente Clínico">
+                    <span>診</span><span>療</span>
+                  </span>
+                  <span class="panel-header-kicker">PET LAND ／ 診療</span>
+                </div>
+                <h1 class="panel-header-title">Ficha Clínica Veterinaria</h1>
+                <div class="panel-header-divider" aria-hidden="true"></div>
+                <p class="panel-header-subtitle">
+                  Historial médico, diagnósticos, tratamientos y evolución del
+                  paciente
+                </p>
+                <div class="panel-header-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    id="btn-volver-pacientes"
+                    onclick="volverADirectorioPacientes(event)"
+                    title="Volver al directorio de pacientes"
+                  >
+                    ← Volver al directorio
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    id="btn-registrar-atencion-top"
+                    onclick="abrirModalAtencionParaPacienteActual()"
+                  >
+                    + Nueva Atención
+                  </button>
+                </div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.12"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.05"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.18"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60 M225 21 C200 7 175 11 150 23"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.35"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="210"
+                    cy="30"
+                    r="4"
+                    fill="#F2C9C1"
+                    fill-opacity="0.6"
+                  />
+                  <path
+                    d="M130 35 Q135 30 140 35 Q145 30 150 35"
+                    stroke="#5B4638"
+                    stroke-width="1.1"
+                    stroke-linecap="round"
+                    opacity="0.35"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="toolbar" style="margin-bottom: 18px">
+                <div class="search-input">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    type="text"
+                    id="fichas-search-input"
+                    placeholder="Buscar paciente por nombre o ID..."
+                    autocomplete="off"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="fichas-search-dropdown"
+                    aria-haspopup="listbox"
+                  />
+                  <!-- DESPLEGABLE DE AUTOCOMPLETADO VISUAL (FICHA CLÍNICA) -->
+                  <div
+                    class="vet-fichas-dropdown"
+                    id="fichas-search-dropdown"
+                    role="listbox"
+                    aria-label="Sugerencias de pacientes"
+                    style="display: none;"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- ESTADO VACÍO PROFESIONAL (CUANDO NO HAY PACIENTE SELECCIONADO) -->
+              <div id="ficha-empty-state" class="ficha-empty-state-box">
+                <div class="ficha-empty-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="36"
+                    height="36"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="14" r="3.5" />
+                    <circle cx="6.5" cy="8.5" r="1.8" fill="currentColor" />
+                    <circle cx="10" cy="5.5" r="1.8" fill="currentColor" />
+                    <circle cx="14" cy="5.5" r="1.8" fill="currentColor" />
+                    <circle cx="17.5" cy="8.5" r="1.8" fill="currentColor" />
+                  </svg>
+                </div>
+                <h3
+                  style="
+                    font-family: var(--font-serif);
+                    font-size: 1.25rem;
+                    color: var(--color-sumi);
+                    margin: 0 0 6px 0;
+                  "
+                >
+                  Selecciona un paciente del directorio
+                </h3>
+                <p
+                  style="
+                    font-size: 0.86rem;
+                    color: var(--color-muted);
+                    max-width: 460px;
+                    margin: 0 0 20px 0;
+                    line-height: 1.45;
+                  "
+                >
+                  Selecciona una mascota desde el Directorio de Pacientes para
+                  consultar su ficha clínica integral.
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  onclick="
+                    cambiarSeccionVeterinario('seccion-pacientes', event)
+                  "
+                >
+                  VER PACIENTES
+                </button>
+              </div>
+
+              <!-- CONTENIDO DE LA FICHA (SOLO VISIBLE CUANDO HAY PACIENTE SELECCIONADO) -->
+              <div id="ficha-detail-content" style="display: none">
+                <div
+                  class="ficha-clinica-card"
+                  id="ficha-clinica-card"
+                  data-id-mascota=""
+                  data-nombre=""
+                  data-codigo=""
+                  data-tutor=""
+                >
+                  <!-- ── CABECERA PERFIL DE PACIENTE ────────────────────────── -->
+                  <div class="vet-patient-profile-header">
+                    <!-- FOTOGRAFÍA DE LA MASCOTA -->
+                    <div class="vet-patient-photo-container">
+                      <div
+                        id="ficha-pet-avatar-box"
+                        class="ficha-pet-avatar-box"
+                      >
+                        <!-- Se renderiza mediante resolvePetAvatarHTML en JS -->
+                      </div>
+                    </div>
+
+                    <!-- INFORMACIÓN DE LA MASCOTA -->
+                    <div class="vet-patient-main-info">
+                      <div class="vet-patient-name-row">
+                        <h2 id="ficha-paciente-nombre" class="vet-patient-name">
+                          Cargando...
+                        </h2>
+                        <span
+                          id="ficha-paciente-codigo"
+                          class="vet-patient-code-badge"
+                          >#000</span
+                        >
+                        <div
+                          id="ficha-badge-estado-wrap"
+                          style="margin-left: auto"
+                        >
+                          <span
+                            class="badge badge-confirmed"
+                            id="ficha-paciente-estado"
+                            >Activo</span
+                          >
+                        </div>
+                      </div>
+
+                      <div class="vet-patient-meta-tags">
+                        <span class="vet-meta-pill"
+                          >Especie:
+                          <strong id="ficha-paciente-especie">—</strong></span
+                        >
+                        <span class="vet-meta-pill"
+                          >Raza:
+                          <strong id="ficha-paciente-raza">—</strong></span
+                        >
+                        <span class="vet-meta-pill"
+                          >Sexo:
+                          <strong id="ficha-paciente-sexo">—</strong></span
+                        >
+                      </div>
+
+                      <div class="vet-patient-details-grid">
+                        <div class="vet-detail-item">
+                          <span class="vet-detail-label"
+                            >Nacimiento / Edad</span
+                          >
+                          <strong
+                            class="vet-detail-value"
+                            id="ficha-paciente-edad"
+                            >—</strong
+                          >
+                        </div>
+                        <div class="vet-detail-item">
+                          <span class="vet-detail-label">Peso Actual</span>
+                          <strong
+                            class="vet-detail-value"
+                            id="ficha-paciente-peso"
+                            >— kg</strong
+                          >
+                        </div>
+                        <div class="vet-detail-item">
+                          <span class="vet-detail-label">Color / Señas</span>
+                          <strong
+                            class="vet-detail-value"
+                            id="ficha-paciente-color"
+                            >—</strong
+                          >
+                        </div>
+                        <div class="vet-detail-item">
+                          <span class="vet-detail-label">Nº Microchip</span>
+                          <strong
+                            class="vet-detail-value"
+                            id="ficha-paciente-microchip"
+                            >—</strong
+                          >
+                        </div>
+                      </div>
+
+                      <div
+                        id="ficha-paciente-alergias-wrap"
+                        class="vet-alergias-alert"
+                        style="display: none"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="18"
+                          height="18"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                          style="flex-shrink: 0"
+                        >
+                          <path
+                            d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+                          />
+                          <line x1="12" y1="9" x2="12" y2="13" />
+                          <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
+                        <div>
+                          <strong>Alergias / Observaciones:</strong>
+                          <span id="ficha-paciente-alergias">—</span>
+                          <span id="ficha-paciente-observaciones" style="display: none;">—</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- PANEL LATERAL: INFORMACIÓN DEL TUTOR -->
+                    <div class="vet-tutor-info-card">
+                      <div class="vet-tutor-header">
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="18"
+                          height="18"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        <span>Información del Tutor</span>
+                      </div>
+                      <div class="vet-tutor-details">
+                        <div class="vet-tutor-item">
+                          <div class="vet-tutor-icon-box" title="Tutor">
+                            <svg
+                              viewBox="0 0 24 24"
+                              width="14"
+                              height="14"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                            >
+                              <path
+                                d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
+                              />
+                              <circle cx="12" cy="7" r="4" />
+                            </svg>
+                          </div>
+                          <div>
+                            <span class="vet-tutor-label"
+                              >Tutor responsable</span
+                            >
+                            <strong
+                              id="ficha-paciente-tutor-grid"
+                              class="vet-tutor-val"
+                              >—</strong
+                            >
+                            <span
+                              id="ficha-paciente-tutor-head"
+                              style="display: none"
+                              >—</span
+                            >
+                          </div>
+                        </div>
+                        <div class="vet-tutor-item">
+                          <div class="vet-tutor-icon-box" title="Teléfono">
+                            <svg
+                              viewBox="0 0 24 24"
+                              width="14"
+                              height="14"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                            >
+                              <path
+                                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                              />
+                            </svg>
+                          </div>
+                          <div>
+                            <span class="vet-tutor-label">Teléfono</span>
+                            <strong
+                              id="ficha-paciente-tel-grid"
+                              class="vet-tutor-val"
+                              >—</strong
+                            >
+                          </div>
+                        </div>
+                        <div class="vet-tutor-item">
+                          <div
+                            class="vet-tutor-icon-box"
+                            title="Correo electrónico"
+                          >
+                            <svg
+                              viewBox="0 0 24 24"
+                              width="14"
+                              height="14"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                            >
+                              <path
+                                d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                              />
+                              <polyline points="22,6 12,13 2,6" />
+                            </svg>
+                          </div>
+                          <div>
+                            <span class="vet-tutor-label">Email</span>
+                            <strong
+                              id="ficha-paciente-email-grid"
+                              class="vet-tutor-val"
+                              >—</strong
+                            >
+                          </div>
+                        </div>
+                        <div class="vet-tutor-item">
+                          <div class="vet-tutor-icon-box" title="Ubicación">
+                            <svg
+                              viewBox="0 0 24 24"
+                              width="14"
+                              height="14"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                            >
+                              <path
+                                d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"
+                              />
+                              <circle cx="12" cy="10" r="3" />
+                            </svg>
+                          </div>
+                          <div>
+                            <span class="vet-tutor-label"
+                              >Ubicación / Comuna</span
+                            >
+                            <strong
+                              id="ficha-paciente-ubicacion-grid"
+                              class="vet-tutor-val"
+                              >—</strong
+                            >
+                          </div>
+                        </div>
+                      </div>
+                      <div class="vet-tutor-actions">
+                        <button
+                          type="button"
+                          class="btn-edit-tutor-info"
+                          id="btn-editar-info-tutor"
+                          onclick="abrirModalEdicionTutor(event)"
+                        >
+                          ✏️ Editar Información
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- ── NAVEGACIÓN POR PESTAÑAS HORIZONTAL ────────────────── -->
+                  <div class="vet-ficha-tabs-container">
+                    <nav
+                      class="vet-ficha-tabs-nav"
+                      aria-label="Secciones de la ficha clínica"
+                    >
+                      <button
+                        type="button"
+                        class="vet-tab-btn active"
+                        data-tab="historial"
+                        onclick="switchFichaSubTab('historial', this)"
+                      >
+                        🩺 Historial Clínico
+                      </button>
+                      <button
+                        type="button"
+                        class="vet-tab-btn"
+                        data-tab="vacunas"
+                        onclick="switchFichaSubTab('vacunas', this)"
+                      >
+                        💉 Vacunas
+                      </button>
+                      <button
+                        type="button"
+                        class="vet-tab-btn"
+                        data-tab="tratamientos"
+                        onclick="switchFichaSubTab('tratamientos', this)"
+                      >
+                        💊 Tratamientos
+                      </button>
+                      <button
+                        type="button"
+                        class="vet-tab-btn"
+                        data-tab="recetas"
+                        onclick="switchFichaSubTab('recetas', this)"
+                      >
+                        📋 Recetas
+                      </button>
+                      <button
+                        type="button"
+                        class="vet-tab-btn"
+                        data-tab="documentos"
+                        onclick="switchFichaSubTab('documentos', this)"
+                      >
+                        📂 Documentos
+                      </button>
+                      <button
+                        type="button"
+                        class="vet-tab-btn"
+                        data-tab="alergias"
+                        onclick="switchFichaSubTab('alergias', this)"
+                      >
+                        ⚠️ Alergias / Notas
+                      </button>
+                      <button
+                        type="button"
+                        class="vet-tab-btn"
+                        data-tab="generales"
+                        onclick="switchFichaSubTab('generales', this)"
+                      >
+                        ℹ️ Datos Generales
+                      </button>
+                    </nav>
+                  </div>
+
+                  <!-- ── CONTENIDO DE PESTAÑA: HISTORIAL CLÍNICO ──────────── -->
+                  <div id="subtab-historial" class="vet-subtab-pane active">
+                    <div class="vet-subtab-header">
+                      <div>
+                        <h3 class="vet-subtab-title">
+                          Historial de consultas y atenciones médicas
+                        </h3>
+                        <p class="vet-subtab-subtitle">
+                          Registro cronológico de todas las atenciones
+                          realizadas al paciente
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        id="btn-nueva-atencion-ficha"
+                        onclick="abrirModalAtencionParaPacienteActual()"
+                      >
+                        + Nueva Atención
+                      </button>
+                    </div>
+                    <div
+                      id="ficha-historial-cards-container"
+                      class="vet-historial-cards-wrapper"
+                      style="display: flex; flex-direction: column; gap: 16px"
+                    >
+                      <div
+                        class="empty-state"
+                        style="
+                          padding: 24px;
+                          text-align: center;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Selecciona un paciente para consultar su historial.
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- ── CONTENIDO DE PESTAÑAS ADICIONALES (SI APLICA) ────── -->
+                  <div id="subtab-vacunas" class="vet-subtab-pane">
+                    <div class="vet-subtab-header">
+                      <div>
+                        <h3 class="vet-subtab-title">Registro de Vacunación</h3>
+                        <p class="vet-subtab-subtitle">
+                          Inmunizaciones aplicadas y próximas dosis programadas
+                        </p>
+                      </div>
+                    </div>
+                    <div class="table-wrap">
+                      <table
+                        class="data-table vet-clinical-table"
+                        id="ficha-vacunas-table"
+                      >
+                        <thead>
+                          <tr>
+                            <th>FECHA</th>
+                            <th>VACUNA</th>
+                            <th>LOTE</th>
+                            <th>PRÓXIMO REFUERZO</th>
+                            <th>PROFESIONAL</th>
+                            <th>OBSERVACIONES</th>
+                          </tr>
+                        </thead>
+                        <tbody id="ficha-vacunas-body">
+                          <tr>
+                            <td
+                              colspan="6"
+                              style="
+                                text-align: center;
+                                padding: 24px;
+                                color: var(--color-muted);
+                              "
+                            >
+                              Selecciona un paciente para consultar sus vacunas.
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div id="subtab-tratamientos" class="vet-subtab-pane">
+                    <div class="vet-subtab-header">
+                      <div>
+                        <h3 class="vet-subtab-title">Tratamientos Médicos</h3>
+                        <p class="vet-subtab-subtitle">
+                          Planes de tratamiento activos e históricos del
+                          paciente
+                        </p>
+                      </div>
+                    </div>
+                    <div
+                      id="ficha-tratamientos-cards-container"
+                      class="vet-treatment-cards-wrapper"
+                      style="display: flex; flex-direction: column; gap: 16px"
+                    >
+                      <div
+                        style="
+                          text-align: center;
+                          padding: 28px;
+                          color: var(--color-muted);
+                          background: var(--color-shiro, #fffdf8);
+                          border: 1px solid var(--color-suna-light, #e8e0d4);
+                          border-radius: var(--radius-md, 8px);
+                        "
+                      >
+                        Selecciona un paciente para consultar sus tratamientos.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="subtab-recetas" class="vet-subtab-pane">
+                    <div class="vet-subtab-header">
+                      <div>
+                        <h3 class="vet-subtab-title">Recetas Médicas</h3>
+                        <p class="vet-subtab-subtitle">
+                          Historial de recetas emitidas al paciente
+                        </p>
+                      </div>
+                    </div>
+                    <div
+                      id="ficha-recetas-cards-container"
+                      class="vet-prescription-cards-wrapper"
+                      style="display: flex; flex-direction: column; gap: 16px"
+                    >
+                      <div
+                        style="
+                          text-align: center;
+                          padding: 28px;
+                          color: var(--color-muted);
+                          background: var(--color-shiro, #fffdf8);
+                          border: 1px solid var(--color-suna-light, #e8e0d4);
+                          border-radius: var(--radius-md, 8px);
+                        "
+                      >
+                        Selecciona un paciente para consultar sus recetas médicas.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="subtab-documentos" class="vet-subtab-pane">
+                    <div class="vet-subtab-header">
+                      <div>
+                        <h3 class="vet-subtab-title">Documentos y Exámenes</h3>
+                        <p class="vet-subtab-subtitle">
+                          Exámenes de laboratorio, radiografías y archivos
+                          adjuntos
+                        </p>
+                      </div>
+                    </div>
+                    <div
+                      id="ficha-documentos-cards-container"
+                      class="vet-document-cards-wrapper"
+                      style="display: flex; flex-direction: column; gap: 16px"
+                    >
+                      <div
+                        style="
+                          text-align: center;
+                          padding: 28px;
+                          color: var(--color-muted);
+                          background: var(--color-shiro, #fffdf8);
+                          border: 1px solid var(--color-suna-light, #e8e0d4);
+                          border-radius: var(--radius-md, 8px);
+                        "
+                      >
+                        Selecciona un paciente para consultar sus documentos.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="subtab-alergias" class="vet-subtab-pane">
+                    <div class="vet-subtab-header">
+                      <div>
+                        <h3 class="vet-subtab-title">
+                          Alergias y Alertas Clínicas
+                        </h3>
+                        <p class="vet-subtab-subtitle">
+                          Contraindicaciones y observaciones de seguridad del
+                          paciente
+                        </p>
+                      </div>
+                    </div>
+                    <div id="ficha-alergias-container">
+                      <div style="padding: 24px; text-align: center; color: var(--color-muted);">
+                        Selecciona un paciente para consultar sus alergias.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="subtab-generales" class="vet-subtab-pane">
+                    <div class="vet-subtab-header">
+                      <div>
+                        <h3 class="vet-subtab-title">
+                          Datos Generales del Paciente
+                        </h3>
+                        <p class="vet-subtab-subtitle">
+                          Información biográfica y de identificación
+                        </p>
+                      </div>
+                    </div>
+                    <div id="ficha-datos-generales-container">
+                      <div style="padding: 24px; text-align: center; color: var(--color-muted);">
+                        Selecciona un paciente para consultar sus datos generales.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 5: VACUNAS & TRATAMIENTOS
+                 ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-tratamientos" class="panel-section">
+            <!-- Cabecera Editorial Japonesa -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <span
+                    class="vet-seal-vertical"
+                    title="Esquemas de Vacunación y Tratamientos"
+                  >
+                    <span>予</span><span>防</span>
+                  </span>
+                  <span class="panel-header-kicker">PET LAND ／ 予防</span>
+                </div>
+                <h1 class="panel-header-title">Vacunas &amp; Tratamientos</h1>
+                <div class="panel-header-divider" aria-hidden="true"></div>
+                <p class="panel-header-subtitle">
+                  Registro preventivo de inmunizaciones y seguimiento de planes
+                  terapéuticos
+                </p>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill="#C63C32"
+                    fill-opacity="0.35"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="210"
+                    cy="30"
+                    r="4"
+                    fill="#F2C9C1"
+                    fill-opacity="0.6"
+                  />
+                  <path
+                    d="M130 35 Q135 30 140 35 Q145 30 150 35"
+                    stroke="#5B4638"
+                    stroke-width="1.1"
+                    stroke-linecap="round"
+                    opacity="0.35"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Bloque 1: Vacunación y Desparasitación -->
+            <div
+              class="panel-card"
+              style="margin-bottom: 24px"
+            >
+              <div
+                class="panel-card-header"
+                style="
+                  margin-bottom: 18px;
+                  padding-bottom: 14px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 12px;
+                  flex-wrap: wrap;
+                "
+              >
+                <div style="display: flex; align-items: center; gap: 14px">
+                  <div
+                    style="
+                      width: 44px;
+                      height: 44px;
+                      border-radius: 50%;
+                      background: var(--color-washi-light);
+                      border: 1px solid var(--color-suna);
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      color: var(--color-vermilion);
+                      flex-shrink: 0;
+                    "
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="22"
+                      height="22"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <line x1="12" y1="8" x2="12" y2="14" />
+                      <line x1="9" y1="11" x2="15" y2="11" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <h2
+                        style="
+                          margin: 0;
+                          font-family: var(--font-serif);
+                          font-size: 1.35rem;
+                          color: var(--color-sumi);
+                        "
+                      >
+                        Vacunación y Desparasitación
+                      </h2>
+                      <span
+                        class="vet-seal-vertical"
+                        title="Control Preventivo e Inmunización"
+                        style="padding: 2px 6px; font-size: 0.7rem"
+                      >
+                        <span>予</span><span>防</span>
+                      </span>
+                    </div>
+                    <p
+                      class="panel-subtitle"
+                      style="margin: 2px 0 0 0; font-size: 0.82rem"
+                    >
+                      Registro y calendario preventivo de vacunas e
+                      inmunizaciones
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  id="btn-nueva-vacunacion"
+                  onclick="abrirModalNuevaVacunacion()"
+                  style="display: inline-flex; align-items: center; gap: 6px"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    aria-hidden="true"
+                  >
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  NUEVA VACUNACIÓN
+                </button>
+              </div>
+
+              <!-- Mini KPIs de Vacunación -->
+              <div class="vet-mini-kpi-grid">
+                <div class="vet-mini-kpi-card">
+                  <div class="vet-mini-kpi-info">
+                    <span class="vet-mini-kpi-label">Próximas Vacunas</span>
+                    <span class="vet-mini-kpi-value" id="vac-kpi-proximas"
+                      >00</span
+                    >
+                  </div>
+                  <div class="vet-mini-kpi-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-mini-kpi-card">
+                  <div class="vet-mini-kpi-info">
+                    <span class="vet-mini-kpi-label">Vacunas Pendientes</span>
+                    <span
+                      class="vet-mini-kpi-value"
+                      id="vac-kpi-pendientes"
+                      style="color: var(--color-gold)"
+                      >00</span
+                    >
+                  </div>
+                  <div
+                    class="vet-mini-kpi-icon"
+                    style="color: var(--color-gold)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-mini-kpi-card">
+                  <div class="vet-mini-kpi-info">
+                    <span class="vet-mini-kpi-label">Desparasitaciones</span>
+                    <span
+                      class="vet-mini-kpi-value"
+                      id="vac-kpi-desparasitaciones"
+                      style="color: var(--color-koke)"
+                      >00</span
+                    >
+                  </div>
+                  <div
+                    class="vet-mini-kpi-icon"
+                    style="color: var(--color-koke)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-mini-kpi-card">
+                  <div class="vet-mini-kpi-info">
+                    <span class="vet-mini-kpi-label">Vencidas</span>
+                    <span
+                      class="vet-mini-kpi-value"
+                      id="vac-kpi-vencidas"
+                      style="color: var(--color-vermilion)"
+                      >00</span
+                    >
+                  </div>
+                  <div
+                    class="vet-mini-kpi-icon"
+                    style="color: var(--color-vermilion)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <polygon
+                        points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"
+                      />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table" id="inmunizaciones-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Paciente</th>
+                      <th>Tutor</th>
+                      <th>Tipo</th>
+                      <th>Vacuna / Producto</th>
+                      <th>Lote</th>
+                      <th>Próximo Refuerzo</th>
+                      <th>Profesional</th>
+                      <th style="text-align: right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vacunaciones-table-body">
+                    <tr>
+                      <td
+                        colspan="9"
+                        style="
+                          text-align: center;
+                          padding: 24px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Cargando esquema de vacunación...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Bloque 2: Tratamientos Activos -->
+            <div class="panel-card">
+              <div
+                class="panel-card-header"
+                style="
+                  margin-bottom: 18px;
+                  padding-bottom: 14px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 12px;
+                  flex-wrap: wrap;
+                "
+              >
+                <div style="display: flex; align-items: center; gap: 14px">
+                  <div
+                    style="
+                      width: 44px;
+                      height: 44px;
+                      border-radius: 50%;
+                      background: var(--color-washi-light);
+                      border: 1px solid var(--color-suna);
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      color: var(--color-gold);
+                      flex-shrink: 0;
+                    "
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="22"
+                      height="22"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"
+                      />
+                      <path d="m8.5 8.5 7 7" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <h2
+                        style="
+                          margin: 0;
+                          font-family: var(--font-serif);
+                          font-size: 1.35rem;
+                          color: var(--color-sumi);
+                        "
+                      >
+                        Tratamientos Activos
+                      </h2>
+                      <span
+                        class="vet-seal-vertical"
+                        title="Plan Terapéutico y Prescripción"
+                        style="padding: 2px 6px; font-size: 0.7rem"
+                      >
+                        <span>治</span><span>療</span>
+                      </span>
+                    </div>
+                    <p
+                      class="panel-subtitle"
+                      style="margin: 2px 0 0 0; font-size: 0.82rem"
+                    >
+                      Planes terapéuticos y seguimiento de medicamentos activos
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  onclick="abrirModalTratamiento()"
+                  style="display: inline-flex; align-items: center; gap: 6px"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    aria-hidden="true"
+                  >
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  NUEVO TRATAMIENTO
+                </button>
+              </div>
+
+              <!-- Mini KPIs de Tratamientos -->
+              <div class="vet-mini-kpi-grid">
+                <div class="vet-mini-kpi-card">
+                  <div class="vet-mini-kpi-info">
+                    <span class="vet-mini-kpi-label">Tratamientos Activos</span>
+                    <span class="vet-mini-kpi-value" id="trat-kpi-activos"
+                      >00</span
+                    >
+                  </div>
+                  <div class="vet-mini-kpi-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"
+                      />
+                      <path d="m8.5 8.5 7 7" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-mini-kpi-card">
+                  <div class="vet-mini-kpi-info">
+                    <span class="vet-mini-kpi-label">En Curso</span>
+                    <span
+                      class="vet-mini-kpi-value"
+                      id="trat-kpi-en-curso"
+                      style="color: var(--color-koke)"
+                      >00</span
+                    >
+                  </div>
+                  <div
+                    class="vet-mini-kpi-icon"
+                    style="color: var(--color-koke)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-mini-kpi-card">
+                  <div class="vet-mini-kpi-info">
+                    <span class="vet-mini-kpi-label">Suspendidos</span>
+                    <span
+                      class="vet-mini-kpi-value"
+                      id="trat-kpi-suspendidos"
+                      style="color: var(--color-vermilion)"
+                      >00</span
+                    >
+                  </div>
+                  <div
+                    class="vet-mini-kpi-icon"
+                    style="color: var(--color-vermilion)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="10" y1="15" x2="10" y2="9" />
+                      <line x1="14" y1="15" x2="14" y2="9" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="vet-mini-kpi-card">
+                  <div class="vet-mini-kpi-info">
+                    <span class="vet-mini-kpi-label">Finalizados</span>
+                    <span
+                      class="vet-mini-kpi-value"
+                      id="trat-kpi-finalizados"
+                      style="color: var(--color-sumi)"
+                      >00</span
+                    >
+                  </div>
+                  <div
+                    class="vet-mini-kpi-icon"
+                    style="color: var(--color-sumi)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                      <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table" id="tratamientos-activos-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Paciente</th>
+                      <th>Diagnóstico</th>
+                      <th>Tratamiento</th>
+                      <th>Indicaciones</th>
+                      <th>Progreso / Estado</th>
+                      <th style="text-align: right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tratamientos-table-body">
+                    <tr>
+                      <td
+                        colspan="7"
+                        style="
+                          text-align: center;
+                          padding: 24px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Cargando tratamientos veterinarios...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 6: HISTORIAL MÉDICO
+                 ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-historial" class="panel-section">
+            <!-- Cabecera Editorial Japonesa -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <span
+                    class="vet-seal-vertical"
+                    title="Historial Médico Clínico"
+                  >
+                    <span>履</span><span>歴</span>
+                  </span>
+                  <span class="panel-header-kicker">PET LAND ／ 履歴</span>
+                </div>
+                <h1 class="panel-header-title">
+                  Historial Médico &amp; Consultas Clínicas
+                </h1>
+                <div class="panel-header-divider" aria-hidden="true"></div>
+                <p class="panel-header-subtitle">
+                  Registro histórico general de atenciones veterinarias,
+                  diagnósticos y evolución médica
+                </p>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.15"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.08"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.6"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.25"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card" style="padding: 24px 28px">
+              <div class="toolbar" style="margin-bottom: 18px">
+                <div
+                  class="toolbar-filters"
+                  style="display: flex; gap: 12px; flex-wrap: wrap; width: 100%"
+                >
+                  <div class="search-input" style="flex: 1; min-width: 260px">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="historial-search-input"
+                      placeholder="Buscar por paciente, diagnóstico o tutor..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table vet-tabla-historial" id="historial-global-table">
+                  <thead>
+                    <tr>
+                      <th class="col-vet-his-fecha">Fecha Atención</th>
+                      <th class="col-vet-his-paciente">Paciente</th>
+                      <th class="col-vet-his-tutor">Tutor</th>
+                      <th class="col-vet-his-motivo">Motivo Consulta</th>
+                      <th class="col-vet-his-categoria">Diagnóstico</th>
+                      <th class="col-vet-his-tratamiento">Tratamiento</th>
+                      <th class="col-vet-his-veterinario">Profesional</th>
+                      <th class="col-vet-his-acciones" style="text-align: center">Ficha</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historial-general-table-body">
+                    <tr>
+                      <td
+                        colspan="8"
+                        style="
+                          text-align: center;
+                          padding: 28px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Cargando historial médico general...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 7: REPORTES
+                 ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-reportes" class="panel-section">
+            <!-- Cabecera Editorial Japonesa -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <span class="vet-seal-vertical" title="Reportes Clínicos">
+                    <span>統</span><span>計</span>
+                  </span>
+                  <span class="panel-header-kicker">PET LAND ／ 統計</span>
+                </div>
+                <h1 class="panel-header-title">
+                  Reportes &amp; Estadísticas Clínicas
+                </h1>
+                <div class="panel-header-divider" aria-hidden="true"></div>
+                <p class="panel-header-subtitle">
+                  Métricas de atenciones mensuales, tratamientos y cobertura
+                  sanitaria
+                </p>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.15"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.08"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.6"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.25"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div
+              class="panel-card"
+              style="padding: 24px 28px; margin-bottom: 24px"
+            >
+              <!-- 4 Tarjetas KPI de Reportes -->
+              <div class="vet-kpi-grid" style="margin-bottom: 20px">
+                <div class="vet-kpi-card">
+                  <div class="vet-kpi-top">
+                    <span class="vet-kpi-number" id="rep-kpi-atenciones"
+                      >00</span
+                    >
+                    <div class="vet-kpi-icon">🩺</div>
+                  </div>
+                  <div class="vet-kpi-info">
+                    <h4>ATENCIONES (MES)</h4>
+                    <span>Consultas completadas</span>
+                  </div>
+                </div>
+                <div class="vet-kpi-card">
+                  <div class="vet-kpi-top">
+                    <span
+                      class="vet-kpi-number"
+                      id="rep-kpi-tratamientos"
+                      style="color: var(--color-koke)"
+                      >00</span
+                    >
+                    <div class="vet-kpi-icon">💊</div>
+                  </div>
+                  <div class="vet-kpi-info">
+                    <h4>TRATAMIENTOS</h4>
+                    <span>Planes terapéuticos</span>
+                  </div>
+                </div>
+                <div class="vet-kpi-card">
+                  <div class="vet-kpi-top">
+                    <span
+                      class="vet-kpi-number"
+                      id="rep-kpi-vacunas"
+                      style="color: var(--color-gold)"
+                      >00</span
+                    >
+                    <div class="vet-kpi-icon">💉</div>
+                  </div>
+                  <div class="vet-kpi-info">
+                    <h4>VACUNACIONES</h4>
+                    <span>Esquemas preventivos</span>
+                  </div>
+                </div>
+                <div class="vet-kpi-card">
+                  <div class="vet-kpi-top">
+                    <span class="vet-kpi-number" id="rep-kpi-fichas">00</span>
+                    <div class="vet-kpi-icon">📋</div>
+                  </div>
+                  <div class="vet-kpi-info">
+                    <h4>FICHAS ACTIVAS</h4>
+                    <span>Expedientes clínicos</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Resumen del Informe -->
+              <div
+                style="
+                  background: var(--color-washi-light);
+                  border: 1px dashed var(--color-suna);
+                  border-radius: var(--radius-sm);
+                  padding: 18px;
+                  text-align: center;
+                  color: var(--color-muted);
+                  font-size: 0.86rem;
+                "
+              >
+                <strong
+                  style="
+                    color: var(--color-sumi);
+                    font-size: 0.92rem;
+                    display: block;
+                    margin-bottom: 4px;
+                  "
+                  >Informes de Rendimiento Clínico</strong
+                >
+                Las estadísticas se calculan a partir de los registros médicos
+                reales en la base de datos de Pet Land.
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 8: MENSAJERÍA
+                 ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-mensajeria" class="panel-section">
+            <!-- Cabecera Editorial Japonesa -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <span class="vet-seal-vertical" title="Mensajería Médica">
+                    <span>伝</span><span>言</span>
+                  </span>
+                  <span class="panel-header-kicker">PET LAND ／ 伝言</span>
+                </div>
+                <h1 class="panel-header-title">
+                  Mensajería &amp; Comunicación
+                </h1>
+                <div class="panel-header-divider" aria-hidden="true"></div>
+                <p class="panel-header-subtitle">
+                  Comunicación directa con tutores y coordinación del equipo
+                  clínico
+                </p>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.15"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.08"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.6"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.25"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card" style="padding: 24px 28px">
+              <div class="vet-messaging-layout">
+                <!-- Columna Izquierda: Conversaciones -->
+                <div class="vet-chat-sidebar">
+                  <div class="vet-chat-search">
+                    <div class="search-input" style="width: 100%">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                      >
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                      </svg>
+                      <input
+                        type="text"
+                        id="chat-tutor-search"
+                        placeholder="Buscar tutor o cliente..."
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="vet-chat-conversations-list"
+                    id="chat-conversations-list"
+                  >
+                    <div
+                      style="
+                        text-align: center;
+                        padding: 28px 16px;
+                        color: var(--color-muted);
+                        font-size: 0.8rem;
+                      "
+                    >
+                      Cargando conversaciones...
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Columna Derecha: Conversación Activa o Estado Vacío -->
+                <div class="vet-chat-main-area" id="chat-main-area">
+                  <div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      justify-content: center;
+                      height: 100%;
+                      min-height: 380px;
+                      text-align: center;
+                      color: var(--color-muted);
+                    "
+                  >
+                    <div style="font-size: 2.2rem; margin-bottom: 8px">💬</div>
+                    <h3
+                      style="
+                        font-family: var(--font-serif);
+                        font-size: 1.15rem;
+                        color: var(--color-sumi);
+                        margin: 0 0 4px 0;
+                      "
+                    >
+                      Selecciona una conversación
+                    </h3>
+                    <p
+                      style="
+                        font-size: 0.84rem;
+                        max-width: 320px;
+                        margin: 0;
+                        line-height: 1.4;
+                      "
+                    >
+                      Selecciona una conversación del panel izquierdo para
+                      revisar los mensajes del tutor.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 9: MI PERFIL
+                 ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-perfil" class="panel-section">
+            <!-- Cabecera Editorial Japonesa -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <span
+                    class="vet-seal-vertical"
+                    title="Perfil Profesional Médico"
+                  >
+                    <span>自身</span>
+                  </span>
+                  <span class="panel-header-kicker">PET LAND ／ 自身</span>
+                </div>
+                <h1 class="panel-header-title">Mi Perfil Profesional</h1>
+                <div class="panel-header-divider" aria-hidden="true"></div>
+                <p class="panel-header-subtitle">
+                  Administra tus credenciales médicas, datos personales y
+                  seguridad de la cuenta
+                </p>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.15"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.08"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.6"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.25"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Tarjeta de Resumen y Avatar del Médico -->
+            <div
+              class="panel-card"
+              style="
+                margin-bottom: 24px;
+                padding: 22px 26px;
+                position: relative;
+                overflow: hidden;
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  right: 0;
+                  bottom: 0;
+                  width: 160px;
+                  height: 80px;
+                  opacity: 0.12;
+                  pointer-events: none;
+                "
+                aria-hidden="true"
+              >
+                <svg viewBox="0 0 200 100" fill="none">
+                  <path d="M20 100 L90 40 L160 100 Z" fill="#65745A" />
+                  <circle
+                    cx="150"
+                    cy="35"
+                    r="16"
+                    fill="#C63C32"
+                    opacity="0.4"
+                  />
+                </svg>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 20px;
+                  flex-wrap: wrap;
+                "
+              >
+                <div style="display: flex; align-items: center; gap: 18px">
+                  <div
+                    class="perfil-avatar-badge"
+                    id="perfil-avatar-preview"
+                    style="
+                      width: 68px;
+                      height: 68px;
+                      border-radius: 50%;
+                      background: var(--color-vermilion);
+                      color: #ffffff;
+                      font-family: var(--font-serif);
+                      font-size: 1.4rem;
+                      font-weight: 700;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      box-shadow: 0 4px 12px rgba(198, 60, 50, 0.25);
+                      flex-shrink: 0;
+                      overflow: hidden;
+                      border: 2px solid var(--color-shiro);
+                    "
+                  >
+                    DR
+                  </div>
+                  <div>
+                    <h3
+                      id="perfil-nombre-header"
+                      style="
+                        font-family: var(--font-serif);
+                        font-size: 1.35rem;
+                        font-weight: 700;
+                        color: var(--color-sumi);
+                        margin: 0 0 4px 0;
+                      "
+                    >
+                      Dr. Médico Veterinario
+                    </h3>
+                    <p
+                      id="perfil-card-email"
+                      style="
+                        font-size: 0.84rem;
+                        color: var(--color-muted);
+                        margin: 0 0 6px 0;
+                      "
+                    >
+                      contacto@petland.cl
+                    </p>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        flex-wrap: wrap;
+                      "
+                    >
+                      <span
+                        class="pet-tag"
+                        style="
+                          background: #faf7f0;
+                          border: 1px solid var(--color-suna-light);
+                          padding: 2px 8px;
+                          border-radius: 4px;
+                          font-size: 0.74rem;
+                          font-weight: 700;
+                          color: var(--color-vermilion);
+                        "
+                        >Médico Veterinario</span
+                      >
+                      <span
+                        style="font-size: 0.76rem; color: var(--color-muted)"
+                        >Matrícula:
+                        <strong
+                          id="perfil-card-rut"
+                          style="color: var(--color-sumi)"
+                          >—</strong
+                        ></span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: flex-end;
+                    gap: 6px;
+                  "
+                >
+                  <span
+                    style="
+                      font-size: 0.74rem;
+                      color: var(--color-muted);
+                      text-transform: uppercase;
+                      font-weight: 700;
+                      letter-spacing: 0.05em;
+                    "
+                    >Estado profesional</span
+                  >
+                  <span
+                    class="badge badge-completed"
+                    id="perfil-card-estado"
+                    style="font-size: 0.74rem; padding: 4px 10px"
+                    >ACTIVO</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- 1. Formulario: Información Profesional -->
+            <div
+              class="panel-card"
+              style="padding: 24px 28px; margin-bottom: 24px"
+            >
+              <div
+                class="panel-card-header"
+                style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--color-suna-light, #e8dfd5);"
+              >
+                <div>
+                  <h2
+                    style="
+                      font-family: var(--font-serif, 'DM Serif Display', Georgia, serif);
+                      font-size: 1.25rem;
+                      font-weight: 700;
+                      color: var(--color-sumi, #1d1d1b);
+                      margin: 0 0 2px 0;
+                    "
+                  >
+                    Información Profesional
+                  </h2>
+                  <p
+                    class="panel-subtitle"
+                    style="margin: 0; font-size: 0.82rem; color: var(--color-muted, #7c766e);"
+                  >
+                    Datos personales del médico veterinario y contacto clínico
+                  </p>
+                </div>
+              </div>
+
+              <div
+                id="perfil-feedback-msg"
+                style="
+                  display: none;
+                  margin-bottom: 16px;
+                  padding: 12px 16px;
+                  border-radius: var(--radius-sm);
+                  background: var(--color-washi-light);
+                  color: var(--color-koke);
+                  font-size: 0.84rem;
+                  font-weight: 600;
+                  border: 1px solid var(--color-suna);
+                "
+              >
+                Perfil actualizado correctamente.
+              </div>
+
+              <form id="form-perfil-vet" novalidate>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="vet-nombre">Nombre</label>
+                    <input
+                      type="text"
+                      id="vet-nombre"
+                      class="form-control"
+                      placeholder="Nombre"
+                      readonly
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="vet-apellido">Apellido</label>
+                    <input
+                      type="text"
+                      id="vet-apellido"
+                      class="form-control"
+                      placeholder="Apellido"
+                      readonly
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="vet-correo">Correo electrónico</label>
+                    <input
+                      type="email"
+                      id="vet-correo"
+                      class="form-control"
+                      placeholder="Correo"
+                      readonly
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="vet-telefono">Teléfono de contacto</label>
+                    <input
+                      type="tel"
+                      id="vet-telefono"
+                      class="form-control"
+                      placeholder="Teléfono"
+                      readonly
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="vet-esp">Especialidad médica</label>
+                    <input
+                      type="text"
+                      id="vet-esp"
+                      class="form-control"
+                      placeholder="Medicina Veterinaria"
+                      readonly
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="vet-mat"
+                      >Matrícula profesional / Colegiatura</label
+                    >
+                    <input
+                      type="text"
+                      id="vet-mat"
+                      class="form-control"
+                      placeholder="Colegiatura"
+                      readonly
+                    />
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    id="btn-editar-perfil-action"
+                    onclick="toggleEdicionPerfil()"
+                  >
+                    Editar perfil
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn btn-primary"
+                    id="btn-guardar-perfil"
+                    disabled
+                  >
+                    Guardar cambios
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Tarjeta 2: Seguridad de la Cuenta -->
+            <div class="panel-card" style="padding: 24px 28px">
+              <div
+                class="panel-card-header"
+                style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--color-suna-light, #e8dfd5);"
+              >
+                <div>
+                  <h2
+                    style="
+                      font-family: var(--font-serif, 'DM Serif Display', Georgia, serif);
+                      font-size: 1.25rem;
+                      font-weight: 700;
+                      color: var(--color-sumi, #1d1d1b);
+                      margin: 0 0 2px 0;
+                    "
+                  >
+                    Seguridad de la Cuenta
+                  </h2>
+                  <p
+                    class="panel-subtitle"
+                    style="margin: 0; font-size: 0.82rem; color: var(--color-muted, #7c766e);"
+                  >
+                    Actualiza tu clave de acceso al portal clínico veterinario
+                  </p>
+                </div>
+              </div>
+              <!-- Gestión de Seguridad Médica — Redirección a Flujo Oficial (Subtarea B.4) -->
+              <div
+                class="security-notice-box"
+                style="
+                  padding: 16px 20px;
+                  background: #f8fafc;
+                  border: 1px solid #e2e8f0;
+                  border-radius: var(--radius-sm, 6px);
+                  color: var(--color-sumi, #1d1d1b);
+                  margin-top: 12px;
+                "
+              >
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <div>
+                    <strong style="display: block; margin-bottom: 4px; font-size: 0.95rem;">Gestión de Credenciales Médicas</strong>
+                    <p style="margin: 0 0 10px 0; font-size: 0.85rem; color: #64748b; line-height: 1.45;">
+                      Por directiva de seguridad del sistema clínico, la actualización de contraseñas de personal veterinario se gestiona de forma centralizada mediante el servicio oficial de restablecimiento con token seguro o a través de la administración clínica.
+                    </p>
+                    <a
+                      href="recuperar-password.html"
+                      class="btn btn-outline btn-sm"
+                      style="display: inline-block; text-decoration: none; font-size: 0.8rem; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 4px; color: #1e293b;"
+                    >
+                      Solicitar Restablecimiento de Contraseña →
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 10: CONFIGURACIÓN
+                 ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-configuracion" class="panel-section">
+            <!-- Cabecera Editorial Japonesa -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <span
+                    class="vet-seal-vertical"
+                    title="Configuración del Portal Médico"
+                  >
+                    <span>設</span><span>定</span>
+                  </span>
+                  <span class="panel-header-kicker">PET LAND ／ 設定</span>
+                </div>
+                <h1 class="panel-header-title">Configuración del Sistema</h1>
+                <div class="panel-header-divider" aria-hidden="true"></div>
+                <p class="panel-header-subtitle">
+                  Personaliza las preferencias de tu portal médico veterinario y
+                  notificaciones
+                </p>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.15"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.08"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.6"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.25"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card" style="padding: 24px 28px">
+              <div class="vet-settings-grid">
+                <!-- Tarjeta 1: Perfil y Cuenta -->
+                <div
+                  class="panel-card"
+                  style="
+                    padding: 20px 22px;
+                    background: var(--color-shiro);
+                    border: 1px solid var(--color-suna);
+                    border-top: 3px solid var(--color-vermilion);
+                    box-shadow: var(--shadow-subtle);
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                  "
+                >
+                  <div>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        margin-bottom: 14px;
+                        padding-bottom: 10px;
+                        border-bottom: 1px solid var(--color-suna-light);
+                      "
+                    >
+                      <div
+                        style="
+                          width: 36px;
+                          height: 36px;
+                          border-radius: 50%;
+                          background: var(--color-washi-light);
+                          border: 1px solid var(--color-suna);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          color: var(--color-vermilion);
+                          flex-shrink: 0;
+                        "
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="18"
+                          height="18"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3
+                          style="
+                            font-size: 1.05rem;
+                            margin: 0;
+                            color: var(--color-sumi);
+                            font-family: var(--font-serif);
+                          "
+                        >
+                          Perfil y Cuenta
+                        </h3>
+                        <span
+                          style="font-size: 0.74rem; color: var(--color-muted)"
+                          >Gestiona tu información profesional y datos de
+                          acceso.</span
+                        >
+                      </div>
+                    </div>
+
+                    <div class="vet-setting-item">
+                      <div>
+                        <strong
+                          style="font-size: 0.84rem; color: var(--color-sumi)"
+                          >Datos de acceso y médico</strong
+                        >
+                        <span
+                          style="
+                            display: block;
+                            font-size: 0.74rem;
+                            color: var(--color-muted);
+                          "
+                          >Nombre, especialidad, matrícula y contacto</span
+                        >
+                      </div>
+                      <span class="badge badge-confirmed">Verificado</span>
+                    </div>
+                  </div>
+
+                  <div
+                    style="
+                      margin-top: 16px;
+                      padding-top: 12px;
+                      border-top: 1px dashed var(--color-suna-light);
+                      text-align: right;
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      onclick="irAPerfilVeterinario(event)"
+                    >
+                      VER PERFIL →
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tarjeta 2: Notificaciones -->
+                <div
+                  class="panel-card"
+                  style="
+                    padding: 20px 22px;
+                    background: var(--color-shiro);
+                    border: 1px solid var(--color-suna);
+                    border-top: 3px solid var(--color-gold);
+                    box-shadow: var(--shadow-subtle);
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                  "
+                >
+                  <div>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        margin-bottom: 14px;
+                        padding-bottom: 10px;
+                        border-bottom: 1px solid var(--color-suna-light);
+                      "
+                    >
+                      <div
+                        style="
+                          width: 36px;
+                          height: 36px;
+                          border-radius: 50%;
+                          background: var(--color-washi-light);
+                          border: 1px solid var(--color-suna);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          color: var(--color-gold);
+                          flex-shrink: 0;
+                        "
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="18"
+                          height="18"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"
+                          />
+                          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3
+                          style="
+                            font-size: 1.05rem;
+                            margin: 0;
+                            color: var(--color-sumi);
+                            font-family: var(--font-serif);
+                          "
+                        >
+                          Notificaciones
+                        </h3>
+                        <span
+                          style="font-size: 0.74rem; color: var(--color-muted)"
+                          >Alertas de citas y avisos clínicos en tiempo
+                          real.</span
+                        >
+                      </div>
+                    </div>
+
+                    <div
+                      style="display: flex; flex-direction: column; gap: 10px"
+                    >
+                      <label
+                        style="
+                          display: flex;
+                          align-items: center;
+                          justify-content: space-between;
+                          font-size: 0.82rem;
+                          cursor: pointer;
+                        "
+                      >
+                        <span>Alertas de urgencias</span>
+                        <input
+                          type="checkbox"
+                          id="cfg-notif-urgencias"
+                          checked
+                          style="
+                            width: 16px;
+                            height: 16px;
+                            accent-color: var(--color-vermilion);
+                          "
+                          onchange="guardarPreferenciasConfiguracion()"
+                        />
+                      </label>
+                      <label
+                        style="
+                          display: flex;
+                          align-items: center;
+                          justify-content: space-between;
+                          font-size: 0.82rem;
+                          cursor: pointer;
+                        "
+                      >
+                        <span>Recordatorios de vacunas</span>
+                        <input
+                          type="checkbox"
+                          id="cfg-notif-vacunas"
+                          checked
+                          style="
+                            width: 16px;
+                            height: 16px;
+                            accent-color: var(--color-gold);
+                          "
+                          onchange="guardarPreferenciasConfiguracion()"
+                        />
+                      </label>
+                      <label
+                        style="
+                          display: flex;
+                          align-items: center;
+                          justify-content: space-between;
+                          font-size: 0.82rem;
+                          cursor: pointer;
+                        "
+                      >
+                        <span>Avisos clínicos</span>
+                        <input
+                          type="checkbox"
+                          id="cfg-notif-avisos"
+                          checked
+                          style="
+                            width: 16px;
+                            height: 16px;
+                            accent-color: var(--color-koke);
+                          "
+                          onchange="guardarPreferenciasConfiguracion()"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div
+                    style="
+                      margin-top: 16px;
+                      padding-top: 12px;
+                      border-top: 1px dashed var(--color-suna-light);
+                      font-size: 0.72rem;
+                      color: var(--color-muted);
+                      text-align: right;
+                    "
+                  >
+                    ✓ Notificaciones sincronizadas
+                  </div>
+                </div>
+
+                <!-- Tarjeta 3: Preferencias -->
+                <div
+                  class="panel-card"
+                  style="
+                    padding: 20px 22px;
+                    background: var(--color-shiro);
+                    border: 1px solid var(--color-suna);
+                    border-top: 3px solid var(--color-koke);
+                    box-shadow: var(--shadow-subtle);
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                  "
+                >
+                  <div>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        margin-bottom: 14px;
+                        padding-bottom: 10px;
+                        border-bottom: 1px solid var(--color-suna-light);
+                      "
+                    >
+                      <div
+                        style="
+                          width: 36px;
+                          height: 36px;
+                          border-radius: 50%;
+                          background: var(--color-washi-light);
+                          border: 1px solid var(--color-suna);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          color: var(--color-koke);
+                          flex-shrink: 0;
+                        "
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="18"
+                          height="18"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <line x1="4" y1="21" x2="4" y2="14" />
+                          <line x1="4" y1="10" x2="4" y2="3" />
+                          <line x1="12" y1="21" x2="12" y2="12" />
+                          <line x1="12" y1="8" x2="12" y2="3" />
+                          <line x1="20" y1="21" x2="20" y2="16" />
+                          <line x1="20" y1="12" x2="20" y2="3" />
+                          <line x1="1" y1="14" x2="7" y2="14" />
+                          <line x1="9" y1="8" x2="15" y2="8" />
+                          <line x1="17" y1="16" x2="23" y2="16" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3
+                          style="
+                            font-size: 1.05rem;
+                            margin: 0;
+                            color: var(--color-sumi);
+                            font-family: var(--font-serif);
+                          "
+                        >
+                          Preferencias
+                        </h3>
+                        <span
+                          style="font-size: 0.74rem; color: var(--color-muted)"
+                          >Preferencias visuales, densidad y persistencia.</span
+                        >
+                      </div>
+                    </div>
+
+                    <div class="vet-setting-item">
+                      <div>
+                        <strong
+                          style="font-size: 0.82rem; color: var(--color-sumi)"
+                          >Persistencia con F5</strong
+                        >
+                        <span
+                          style="
+                            display: block;
+                            font-size: 0.72rem;
+                            color: var(--color-muted);
+                          "
+                          >Mantiene sección y scroll tras recargas</span
+                        >
+                      </div>
+                      <span class="badge badge-completed">Activa</span>
+                    </div>
+
+                    <div class="vet-setting-item">
+                      <div>
+                        <strong
+                          style="font-size: 0.82rem; color: var(--color-sumi)"
+                          >Estética japonesa Pet Land</strong
+                        >
+                        <span
+                          style="
+                            display: block;
+                            font-size: 0.72rem;
+                            color: var(--color-muted);
+                          "
+                          >Paleta Washi & Shiro con acentos Bermellón</span
+                        >
+                      </div>
+                      <span class="badge badge-confirmed">Washi Clásico</span>
+                    </div>
+                  </div>
+
+                  <div
+                    style="
+                      margin-top: 16px;
+                      padding-top: 12px;
+                      border-top: 1px dashed var(--color-suna-light);
+                      font-size: 0.72rem;
+                      color: var(--color-muted);
+                      text-align: right;
+                    "
+                  >
+                    ✓ Preferencias activas
+                  </div>
+                </div>
+
+                <!-- Tarjeta 4: Seguridad -->
+                <div
+                  class="panel-card"
+                  style="
+                    padding: 20px 22px;
+                    background: var(--color-shiro);
+                    border: 1px solid var(--color-suna);
+                    border-top: 3px solid var(--color-vermilion);
+                    box-shadow: var(--shadow-subtle);
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                  "
+                >
+                  <div>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        margin-bottom: 14px;
+                        padding-bottom: 10px;
+                        border-bottom: 1px solid var(--color-suna-light);
+                      "
+                    >
+                      <div
+                        style="
+                          width: 36px;
+                          height: 36px;
+                          border-radius: 50%;
+                          background: var(--color-washi-light);
+                          border: 1px solid var(--color-suna);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          color: var(--color-vermilion);
+                          flex-shrink: 0;
+                        "
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="18"
+                          height="18"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          aria-hidden="true"
+                        >
+                          <rect
+                            x="3"
+                            y="11"
+                            width="18"
+                            height="11"
+                            rx="2"
+                            ry="2"
+                          />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h3
+                          style="
+                            font-size: 1.05rem;
+                            margin: 0;
+                            color: var(--color-sumi);
+                            font-family: var(--font-serif);
+                          "
+                        >
+                          Seguridad
+                        </h3>
+                        <span
+                          style="font-size: 0.74rem; color: var(--color-muted)"
+                          >Protege el acceso al portal médico.</span
+                        >
+                      </div>
+                    </div>
+
+                    <div class="vet-setting-item">
+                      <div>
+                        <strong
+                          style="font-size: 0.82rem; color: var(--color-sumi)"
+                          >Sesión médica protegida</strong
+                        >
+                        <span
+                          style="
+                            display: block;
+                            font-size: 0.72rem;
+                            color: var(--color-muted);
+                          "
+                          >Autenticación segura por cookies HttpOnly</span
+                        >
+                      </div>
+                      <span class="badge badge-completed">Protegida</span>
+                    </div>
+
+                    <div class="vet-setting-item">
+                      <div>
+                        <strong
+                          style="font-size: 0.82rem; color: var(--color-sumi)"
+                          >Clave de acceso</strong
+                        >
+                        <span
+                          style="
+                            display: block;
+                            font-size: 0.72rem;
+                            color: var(--color-muted);
+                          "
+                          >Actualiza tu contraseña periódicamente</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    style="
+                      margin-top: 16px;
+                      padding-top: 12px;
+                      border-top: 1px dashed var(--color-suna-light);
+                      text-align: right;
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      style="
+                        border-color: var(--color-vermilion);
+                        color: var(--color-vermilion);
+                      "
+                      onclick="irACambiarPassword(event)"
+                    >
+                      CAMBIAR CONTRASEÑA →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Sistema de Modales Reutilizables -->
+    <div
+      class="modal-backdrop"
+      id="vet-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-box" id="vet-modal-box">
+        <div class="modal-header">
+          <div class="modal-header-title-group">
+            <span class="modal-header-kicker" id="vet-modal-kicker"
+              >FICHA DE ATENCIÓN ／ PET LAND</span
+            >
+            <h3 id="vet-modal-title">Título del Modal</h3>
+          </div>
+          <button
+            type="button"
+            class="modal-close"
+            onclick="cerrarModal()"
+            aria-label="Cerrar modal"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="vet-modal-body"></div>
+        <div class="modal-footer" id="vet-modal-footer"></div>
+      </div>
+    </div>
+
+    <!-- Modal "Mi Perfil" Universal -->
+    <div
+      class="modal-perfil-backdrop"
+      id="modal-mi-perfil-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+    >
+      <div class="modal-perfil-box">
+        <div class="modal-perfil-header">
+          <div class="modal-perfil-header-title">
+            <span class="modal-perfil-kicker"
+              >CUENTA ／ PERFIL PROFESIONAL</span
+            >
+            <h3>Mi Perfil</h3>
+          </div>
+          <button
+            type="button"
+            class="modal-perfil-close-btn"
+            id="modal-mi-perfil-close"
+            aria-label="Cerrar modal"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-perfil-body">
+          <div class="modal-perfil-avatar-wrap">
+            <div class="modal-perfil-avatar" id="modal-perfil-avatar">AM</div>
+            <div class="modal-perfil-user-badge">
+              <span class="modal-perfil-name" id="modal-perfil-nombre"
+                >Cargando...</span
+              >
+              <span class="modal-perfil-role-tag" id="modal-perfil-rol"
+                >Médico Veterinario</span
+              >
+            </div>
+          </div>
+
+          <div class="modal-perfil-info-grid">
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Nombre Completo</label>
+              <div class="modal-perfil-value" id="modal-perfil-nombre-full">
+                —
+              </div>
+            </div>
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Correo Electrónico</label>
+              <div class="modal-perfil-value" id="modal-perfil-email">—</div>
+            </div>
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Rol del Usuario</label>
+              <div class="modal-perfil-value" id="modal-perfil-rol-desc">
+                Médico Veterinario
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-perfil-footer">
+          <button
+            type="button"
+            class="btn btn-outline"
+            id="modal-mi-perfil-btn-cerrar"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/petland-datepicker.js?v=20261028-fase14-2-v1"></script>
+    <script src="js/panel-veterinario.js?v=20261028-fase14-2-v1"></script>
+    <script src="js/profile-dropdown.js?v=20260916-vet-f5-no-flicker-v3"></script>
+  </body>
+</html>

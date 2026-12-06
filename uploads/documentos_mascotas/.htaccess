@@ -1,0 +1,22 @@
+# Pet Land — Bloqueo Estricto de Acceso Directo a Documentos de Mascotas
+Options -Indexes
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# Bloquear todo acceso HTTP directo a archivos en este directorio (Apache 2.4 y 2.2)
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order Allow,Deny
+    Deny from all
+</IfModule>
+

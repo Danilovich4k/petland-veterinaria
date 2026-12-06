@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reserva de Hora Médica — Clínica Veterinaria Pet Land</title>
+    <meta
+      name="description"
+      content="Solicita una hora de atención veterinaria en Pet Land con nuestra plataforma digital de agendamiento."
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="assets/images/logo/logo-petland-seal.png?v=20260917-favicon"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&family=Noto+Serif+JP:wght@400;500;600;700&family=Noto+Sans:wght@300;400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/agendar.css?v=20261028-fase14-3-v1" />
+    <link rel="stylesheet" href="css/petland-datepicker.css?v=20261028-fase14-3-v1" />
+  </head>
+  <body class="agendar-body-jp">
+    <!-- ═══ CAPAS DECORATIVAS JAPONESAS DE FONDO ═══ -->
+    <div class="booking-bg-decorations" aria-hidden="true">
+      <div class="booking-washi-layer"></div>
+      <div class="booking-seigaiha-layer"></div>
+      <div class="booking-sakura-top-right">
+        <svg
+          viewBox="0 0 400 320"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M400 20 C320 30 260 60 190 120 C150 155 100 170 30 190 M230 100 C190 65 135 70 80 90 M160 150 C120 185 70 200 10 230"
+            stroke="#5B4638"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            opacity="0.35"
+          />
+          <circle cx="30" cy="190" r="7" fill="#C83B32" fill-opacity="0.6" />
+          <circle cx="30" cy="190" r="3.5" fill="#F2C9C1" fill-opacity="0.8" />
+          <circle cx="80" cy="90" r="8" fill="#E8A39A" fill-opacity="0.55" />
+          <circle cx="80" cy="90" r="4" fill="#FFFDF8" fill-opacity="0.8" />
+          <circle
+            cx="190"
+            cy="120"
+            r="7.5"
+            fill="#C83B32"
+            fill-opacity="0.55"
+          />
+          <circle cx="190" cy="120" r="3.8" fill="#E8A39A" fill-opacity="0.7" />
+          <circle cx="10" cy="230" r="6" fill="#F2C9C1" fill-opacity="0.65" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- ═══ 1. HEADER JAPANESE NATURE ═══ -->
+    <header class="jp-header">
+      <div class="jp-header-inner">
+        <a
+          href="index.html"
+          class="jp-brand"
+          title="Pet Land — Clínica Veterinaria"
+        >
+          <div class="jp-brand-seal" aria-hidden="true">
+            <img
+              src="assets/images/logo/logo-petland-seal.png"
+              alt="Sello Oficial Pet Land"
+              width="48"
+              height="48"
+            />
+          </div>
+          <div class="jp-brand-text">
+            <span class="jp-brand-name">PET <em>LAND</em></span>
+            <span class="jp-brand-sub">CLÍNICA VETERINARIA</span>
+          </div>
+        </a>
+
+        <nav
+          class="jp-nav-menu"
+          id="nav-menu"
+          aria-label="Navegación principal"
+        >
+          <a href="index.html" class="jp-nav-link">Inicio</a>
+          <a href="index.html#servicios" class="jp-nav-link">Servicios</a>
+          <a href="index.html#filosofia" class="jp-nav-link">Nosotros</a>
+          <a href="index.html#especialistas" class="jp-nav-link"
+            >Especialistas</a
+          >
+          <a href="index.html#contacto" class="jp-nav-link">Contacto</a>
+        </nav>
+
+        <div class="jp-header-actions">
+          <a href="login.html?redirect=agendar.html" class="jp-btn-login" id="agendar-header-login">
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Iniciar sesión</span>
+          </a>
+          <a href="agendar.html" class="jp-btn-agendar-header">
+            <svg
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>AGENDAR HORA</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ 2. INDICADOR DE PASOS STEPPER (01 - 05) ═══ -->
+    <nav
+      class="jp-stepper-wrapper"
+      id="booking-stepper"
+      role="navigation"
+      aria-label="Progreso de agendamiento"
+    >
+      <div class="jp-stepper-container">
+        <div class="progress-steps-list">
+          <button
+            type="button"
+            class="stepper-item is-active"
+            data-step="1"
+            id="stepper-step-1"
+            aria-label="Paso 1: Información"
+          >
+            <span class="stepper-circle"
+              ><span class="step-num">01</span
+              ><span class="step-check">✓</span></span
+            >
+            <span class="stepper-label">Información</span>
+          </button>
+          <div class="stepper-connector"></div>
+
+          <button
+            type="button"
+            class="stepper-item"
+            data-step="2"
+            id="stepper-step-2"
+            aria-label="Paso 2: Mascota"
+          >
+            <span class="stepper-circle"
+              ><span class="step-num">02</span
+              ><span class="step-check">✓</span></span
+            >
+            <span class="stepper-label">Mascota</span>
+          </button>
+          <div class="stepper-connector"></div>
+
+          <button
+            type="button"
+            class="stepper-item"
+            data-step="3"
+            id="stepper-step-3"
+            aria-label="Paso 3: Atención"
+          >
+            <span class="stepper-circle"
+              ><span class="step-num">03</span
+              ><span class="step-check">✓</span></span
+            >
+            <span class="stepper-label">Atención</span>
+          </button>
+          <div class="stepper-connector"></div>
+
+          <button
+            type="button"
+            class="stepper-item"
+            data-step="4"
+            id="stepper-step-4"
+            aria-label="Paso 4: Profesional"
+          >
+            <span class="stepper-circle"
+              ><span class="step-num">04</span
+              ><span class="step-check">✓</span></span
+            >
+            <span class="stepper-label">Profesional</span>
+          </button>
+          <div class="stepper-connector"></div>
+
+          <button
+            type="button"
+            class="stepper-item"
+            data-step="5"
+            id="stepper-step-5"
+            aria-label="Paso 5: Horario"
+          >
+            <span class="stepper-circle"
+              ><span class="step-num">05</span
+              ><span class="step-check">✓</span></span
+            >
+            <span class="stepper-label">Horario</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ═══ 3. ÁREA PRINCIPAL EDITORIAL JAPONESA (3 Columnas) ═══ -->
+    <main class="booking-main-content">
+      <div class="booking-editorial-grid">
+        <!-- ── COLUMNA IZQUIERDA: Editorial & Fotografía Perro + Gato ── -->
+        <aside class="booking-left-editorial">
+          <div class="left-editorial-card">
+            <div class="card-shoji-corner-tl" aria-hidden="true"></div>
+            <div class="card-shoji-corner-br" aria-hidden="true"></div>
+
+            <span class="left-kicker">RESERVA TU CITA ／ 予約</span>
+            <h1 class="left-title">
+              Agenda la mejor <em>atención</em> para tu mascota
+            </h1>
+            <div class="left-divider" aria-hidden="true"></div>
+            <p class="left-desc">
+              Completa los datos paso a paso para agendar una consulta
+              veterinaria de excelencia en Pet Land.
+            </p>
+
+            <!-- Fotografía Perro & Gato con Marco Shoji -->
+            <div class="left-photo-container">
+              <img
+                src="assets/images/hero/hero-dog-cat.jpg"
+                alt="Perro y gato juntos en Pet Land"
+                class="left-photo-img"
+              />
+              <div class="left-photo-overlay"></div>
+              <span class="left-photo-badge">
+                <span>🐾</span>
+                <span>Cuidado compasivo</span>
+              </span>
+            </div>
+
+            <!-- Sello Hanko & Detalle Tradicional -->
+            <div class="left-hanko-box">
+              <div class="hanko-stamp-small" aria-hidden="true">
+                <span>安心</span>
+                <span>信頼</span>
+              </div>
+              <p class="hanko-caption">大切な家族に、<br />やさしいケアを。</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- ── COLUMNA CENTRAL: Formulario de Agendamiento Shoji ── -->
+        <section class="booking-center-panel">
+          <div class="booking-panel-card">
+            <div class="card-shoji-corner-tl" aria-hidden="true"></div>
+            <div class="card-shoji-corner-br" aria-hidden="true"></div>
+
+            <form id="form-agendar" novalidate>
+              <!-- ══ PASO 1: INFORMACIÓN DEL TUTOR ══ -->
+              <div
+                class="step-panel is-active"
+                id="step-panel-1"
+                data-step-panel="1"
+              >
+                <div class="step-panel-header">
+                  <h2>01. Información del tutor responsable</h2>
+                  <p>
+                    Ingresa tus datos de contacto para la confirmación de la
+                    cita médica.
+                  </p>
+                </div>
+
+                <!-- Aviso discreto de servicio preseleccionado (Fase 5.17.9.1 / H-02) -->
+                <div
+                  id="preselected-service-banner"
+                  class="preselected-service-banner"
+                  style="display: none"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <div class="preselected-banner-icon" aria-hidden="true">🩺</div>
+                  <div class="preselected-banner-content">
+                    <span class="preselected-banner-label">Servicio preseleccionado desde el catálogo:</span>
+                    <strong id="preselected-banner-name" class="preselected-banner-name">—</strong>
+                    <span class="preselected-banner-desc">Completa tus datos para confirmar tu cita. Podrás cambiar el servicio en el Paso 03 si lo deseas.</span>
+                  </div>
+                </div>
+
+                <div class="tutor-form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="tutor-nombre"
+                      >Nombre del Tutor <span class="req">*</span></label
+                    >
+                    <input
+                      type="text"
+                      id="tutor-nombre"
+                      name="tutor_nombre"
+                      class="form-input"
+                      placeholder="Nombre"
+                      required
+                      aria-describedby="error-tutor-nombre"
+                    />
+                    <span class="form-error" id="error-tutor-nombre"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="tutor-apellido"
+                      >Apellido del Tutor <span class="req">*</span></label
+                    >
+                    <input
+                      type="text"
+                      id="tutor-apellido"
+                      name="tutor_apellido"
+                      class="form-input"
+                      placeholder="Apellido"
+                      required
+                      aria-describedby="error-tutor-apellido"
+                    />
+                    <span class="form-error" id="error-tutor-apellido"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="tutor-rut"
+                      >RUT <span class="req">*</span></label
+                    >
+                    <input
+                      type="text"
+                      id="tutor-rut"
+                      name="tutor_rut"
+                      class="form-input"
+                      placeholder="12.345.678-9"
+                      required
+                      aria-describedby="error-tutor-rut"
+                    />
+                    <span class="form-error" id="error-tutor-rut"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="tutor-telefono"
+                      >Teléfono de contacto <span class="req">*</span></label
+                    >
+                    <input
+                      type="tel"
+                      id="tutor-telefono"
+                      name="tutor_telefono"
+                      class="form-input"
+                      placeholder="+56 9 1234 5678"
+                      required
+                      aria-describedby="error-tutor-telefono"
+                    />
+                    <span class="form-error" id="error-tutor-telefono"></span>
+                  </div>
+
+                  <div class="form-group full-row">
+                    <label class="form-label" for="tutor-correo"
+                      >Correo electrónico <span class="req">*</span></label
+                    >
+                    <input
+                      type="email"
+                      id="tutor-correo"
+                      name="tutor_correo"
+                      class="form-input"
+                      placeholder="correo@ejemplo.com"
+                      required
+                      aria-describedby="error-tutor-correo"
+                    />
+                    <span class="form-error" id="error-tutor-correo"></span>
+                  </div>
+                </div>
+
+                <div class="step-actions">
+                  <div></div>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-next-step"
+                    data-next="2"
+                  >
+                    <span>Continuar a Mascota</span>
+                    <span>&rarr;</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ══ PASO 2: SELECCIÓN DE MASCOTA ══ -->
+              <div class="step-panel" id="step-panel-2" data-step-panel="2">
+                <div class="step-panel-header">
+                  <h2>02. Selecciona tu mascota</h2>
+                  <p>Elige al paciente que asistirá a la atención clínica.</p>
+                </div>
+
+                <select
+                  id="mascota-registrada"
+                  name="mascota_registrada"
+                  class="sr-only-compat"
+                  required
+                  aria-describedby="error-mascota-registrada"
+                >
+                  <option value="">— Selecciona tu mascota —</option>
+                </select>
+                <span class="form-error" id="error-mascota-registrada"></span>
+
+                <div
+                  id="mascotas-cards-container"
+                  class="cards-grid"
+                  role="radiogroup"
+                  aria-label="Mascotas registradas"
+                >
+                  <div
+                    style="
+                      padding: 24px;
+                      text-align: center;
+                      color: var(--color-muted);
+                      grid-column: 1/-1;
+                    "
+                  >
+                    <span>Cargando datos de mascotas...</span>
+                  </div>
+                </div>
+
+                <div
+                  id="sin-mascotas-alerta"
+                  class="alert alert-info"
+                  style="display: none"
+                >
+                  <span
+                    >No tienes mascotas registradas aún. Registra una mascota
+                    para continuar o completa los datos en el portal.</span
+                  >
+                  <a
+                    href="panel-cliente.html#mascotas"
+                    class="btn btn-primary btn-sm"
+                    id="btn-ir-registrar-mascota"
+                    >+ Registrar mascota</a
+                  >
+                </div>
+
+                <div class="step-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-prev-step"
+                    data-prev="1"
+                  >
+                    &larr; Anterior
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-next-step"
+                    data-next="3"
+                  >
+                    <span>Continuar a Atención</span>
+                    <span>&rarr;</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ══ PASO 3: TIPO DE ATENCIÓN / SERVICIOS ══ -->
+              <div class="step-panel" id="step-panel-3" data-step-panel="3">
+                <div class="step-panel-header">
+                  <h2>03. ¿Qué atención necesita?</h2>
+                  <p>
+                    Selecciona el servicio veterinario requerido para la
+                    consulta.
+                  </p>
+                </div>
+
+                <select
+                  id="atencion-servicio"
+                  name="servicio"
+                  class="sr-only-compat"
+                  required
+                  aria-describedby="error-atencion-servicio"
+                >
+                  <option value="">Seleccionar servicio</option>
+                </select>
+                <span class="form-error" id="error-atencion-servicio"></span>
+
+                <div
+                  id="servicios-cards-container"
+                  class="cards-grid"
+                  role="radiogroup"
+                  aria-label="Servicios disponibles"
+                >
+                  <div
+                    style="
+                      padding: 24px;
+                      text-align: center;
+                      color: var(--color-muted);
+                      grid-column: 1/-1;
+                    "
+                  >
+                    <span>Cargando catálogo clínico...</span>
+                  </div>
+                </div>
+
+                <div class="step-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-prev-step"
+                    data-prev="2"
+                  >
+                    &larr; Anterior
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-next-step"
+                    data-next="4"
+                  >
+                    <span>Continuar a Profesional</span>
+                    <span>&rarr;</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ══ PASO 4: PROFESIONAL MÉDICO ══ -->
+              <div class="step-panel" id="step-panel-4" data-step-panel="4">
+                <div class="step-panel-header">
+                  <h2>04. Selecciona profesional médico</h2>
+                  <p>
+                    Elige al veterinario de tu preferencia o selecciona el
+                    primer especialista disponible.
+                  </p>
+                </div>
+
+                <select
+                  id="atencion-profesional"
+                  name="profesional"
+                  class="sr-only-compat"
+                  required
+                  aria-describedby="error-atencion-profesional"
+                >
+                  <option value="cualquiera">
+                    Cualquier profesional disponible
+                  </option>
+                </select>
+                <span class="form-error" id="error-atencion-profesional"></span>
+
+                <div
+                  id="profesionales-cards-container"
+                  class="cards-grid"
+                  role="radiogroup"
+                  aria-label="Profesionales disponibles"
+                >
+                  <div
+                    style="
+                      padding: 24px;
+                      text-align: center;
+                      color: var(--color-muted);
+                      grid-column: 1/-1;
+                    "
+                  >
+                    <span>Cargando equipo médico...</span>
+                  </div>
+                </div>
+
+                <div class="step-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-prev-step"
+                    data-prev="3"
+                  >
+                    &larr; Anterior
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-next-step"
+                    data-next="5"
+                  >
+                    <span>Continuar a Horario</span>
+                    <span>&rarr;</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ══ PASO 5: FECHA Y HORA ══ -->
+              <div class="step-panel" id="step-panel-5" data-step-panel="5">
+                <div class="step-panel-header step5-header">
+                  <h2>05. Selecciona fecha y horario</h2>
+                  <p>Elige el día y bloque horario para la cita médica.</p>
+                </div>
+
+                <div class="datetime-grid-step5">
+                  <div class="step5-card-box">
+                    <div class="step5-card-header">
+                      <span class="step5-card-icon" aria-hidden="true">📅</span>
+                      <div class="step5-card-title-wrap">
+                        <label class="form-label step5-label" for="atencion-fecha"
+                          >FECHA DE ATENCIÓN <span class="req">*</span></label
+                        >
+                        <span class="step5-sublabel">Selecciona el día de la consulta</span>
+                      </div>
+                    </div>
+
+                    <div class="date-input-wrapper">
+                      <svg class="date-calendar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                      </svg>
+                      <input
+                        type="date"
+                        id="atencion-fecha"
+                        name="fecha"
+                        class="form-input date-picker-custom"
+                        required
+                        aria-describedby="error-atencion-fecha"
+                      />
+                    </div>
+                    <span class="form-help-text"
+                      >Selecciona el día en que deseas acudir con tu mascota.</span
+                    >
+                    <span class="form-error" id="error-atencion-fecha"></span>
+                  </div>
+
+                  <div class="step5-card-box">
+                    <div class="step5-card-header">
+                      <span class="step5-card-icon" aria-hidden="true">🕐</span>
+                      <div class="step5-card-title-wrap">
+                        <label class="form-label step5-label" id="label-atencion-hora"
+                          >HORARIOS DISPONIBLES <span class="req">*</span></label
+                        >
+                        <span class="step5-sublabel">Bloques confirmados por el sistema</span>
+                      </div>
+                    </div>
+
+                    <select
+                      id="atencion-hora"
+                      name="hora"
+                      class="sr-only-compat"
+                      required
+                      aria-describedby="error-atencion-hora"
+                    >
+                      <option value="">Seleccionar horario</option>
+                    </select>
+
+                    <div
+                      id="time-slots-container"
+                      class="time-slots-grid"
+                      role="radiogroup"
+                      aria-labelledby="label-atencion-hora"
+                    >
+                      <!-- Generado dinámicamente por agendar.js -->
+                    </div>
+                    <span class="form-help-text"
+                      >Selecciona un bloque horario disponible.</span
+                    >
+                    <span class="form-error" id="error-atencion-hora"></span>
+
+                    <div class="slots-legend">
+                      <span class="legend-item"><span class="legend-dot available"></span> Disponible</span>
+                      <span class="legend-item"><span class="legend-dot selected"></span> Seleccionado</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="atencion-motivo"
+                    >MOTIVO DE LA CONSULTA <span class="req">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="atencion-motivo"
+                    name="motivo"
+                    class="form-input"
+                    placeholder="Ej: Control de rutina, vacuna séxtuple, decaimiento o cojera"
+                    required
+                    aria-describedby="error-atencion-motivo"
+                  />
+                  <span class="form-help-text"
+                    >Describe brevemente el motivo de la consulta para una mejor
+                    atención.</span
+                  >
+                  <span class="form-error" id="error-atencion-motivo"></span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="atencion-observaciones"
+                    >OBSERVACIONES CLÍNICAS ADICIONALES (OPCIONAL)</label
+                  >
+                  <textarea
+                    id="atencion-observaciones"
+                    name="observaciones"
+                    class="form-textarea"
+                    rows="3"
+                    placeholder="Alergias conocidas, tratamientos actuales o comportamiento..."
+                  ></textarea>
+                  <span class="form-help-text"
+                    >Puedes agregar información relevante como historial,
+                    comportamiento u otros detalles.</span
+                  >
+                </div>
+
+                <div class="step-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-prev-step"
+                    data-prev="4"
+                  >
+                    &larr; Anterior
+                  </button>
+                  <button
+                    type="submit"
+                    id="btn-solicitar-hora"
+                    class="btn btn-primary btn-lg"
+                  >
+                    <span>Confirmar y agendar hora</span>
+                    <span>&rarr;</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- ══ PANTALLA DE CONFIRMACIÓN FINAL DE CITA ══ -->
+            <div
+              class="confirmation-panel"
+              id="confirmation-panel"
+              style="display: none"
+            >
+              <div class="card-shoji-corner-tl" aria-hidden="true"></div>
+              <div class="card-shoji-corner-br" aria-hidden="true"></div>
+
+              <div class="confirmation-header">
+                <div class="confirmation-badge-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="32"
+                    height="32"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+                <h2 class="confirmation-title">
+                  ¡Hora agendada correctamente!
+                </h2>
+                <p class="confirmation-subtitle">
+                  Tu reserva quedó registrada en Clínica Veterinaria Pet Land.
+                </p>
+              </div>
+
+              <div class="confirmation-card-details">
+                <div class="confirmation-details-header">
+                  <span class="confirmation-hanko-seal" aria-hidden="true"
+                    >済</span
+                  >
+                  <h3>DETALLES DE LA RESERVA</h3>
+                </div>
+
+                <div class="confirmation-grid">
+                  <div class="confirmation-item">
+                    <span class="confirmation-item-label">👤 Tutor</span>
+                    <span class="confirmation-item-val" id="confirm-val-tutor"
+                      >—</span
+                    >
+                  </div>
+                  <div class="confirmation-item">
+                    <span class="confirmation-item-label">🐾 Mascota</span>
+                    <span class="confirmation-item-val" id="confirm-val-mascota"
+                      >—</span
+                    >
+                  </div>
+                  <div class="confirmation-item">
+                    <span class="confirmation-item-label">🩺 Servicio</span>
+                    <span
+                      class="confirmation-item-val"
+                      id="confirm-val-servicio"
+                      >—</span
+                    >
+                  </div>
+                  <div class="confirmation-item">
+                    <span class="confirmation-item-label">👨‍⚕️ Profesional</span>
+                    <span
+                      class="confirmation-item-val"
+                      id="confirm-val-profesional"
+                      >—</span
+                    >
+                  </div>
+                  <div class="confirmation-item">
+                    <span class="confirmation-item-label">📅 Fecha</span>
+                    <span class="confirmation-item-val" id="confirm-val-fecha"
+                      >—</span
+                    >
+                  </div>
+                  <div class="confirmation-item">
+                    <span class="confirmation-item-label">⏰ Hora</span>
+                    <span class="confirmation-item-val" id="confirm-val-hora"
+                      >—</span
+                    >
+                  </div>
+                  <div
+                    class="confirmation-item full-width confirmation-item-total"
+                  >
+                    <span class="confirmation-item-label">Total estimado</span>
+                    <span
+                      class="confirmation-item-val confirmation-total-price"
+                      id="confirm-val-total"
+                      >$0</span
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div class="confirmation-actions">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-lg"
+                  id="btn-volver-agendar"
+                >
+                  <span>VOLVER A AGENDAR HORA &rarr;</span>
+                </button>
+                <a
+                  href="index.html"
+                  class="btn btn-outline btn-lg"
+                  id="btn-ir-portal"
+                >
+                  <span>IR AL PORTAL</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── COLUMNA DERECHA: Resumen de Cita & Ilustración Ukiyo-e ── -->
+        <aside class="booking-right-sidebar">
+          <!-- Tarjeta de Resumen -->
+          <div class="booking-summary-card" id="booking-summary-panel">
+            <div class="card-shoji-corner-tl" aria-hidden="true"></div>
+            <div class="card-shoji-corner-br" aria-hidden="true"></div>
+
+            <div class="summary-header">
+              <h3>RESUMEN DE TU CITA</h3>
+            </div>
+
+            <div class="summary-items-list">
+              <div class="summary-row" id="summary-item-tutor">
+                <div class="summary-label-wrap">
+                  <span class="summary-label-icon">👤</span>
+                  <span>Tutor</span>
+                </div>
+                <span class="summary-val" id="summary-val-tutor">—</span>
+              </div>
+
+              <div class="summary-row" id="summary-item-mascota">
+                <div class="summary-label-wrap">
+                  <span class="summary-label-icon">🐾</span>
+                  <span>Mascota</span>
+                </div>
+                <span class="summary-val" id="summary-val-mascota"
+                  >Por seleccionar</span
+                >
+              </div>
+
+              <div class="summary-row" id="summary-item-servicio">
+                <div class="summary-label-wrap">
+                  <span class="summary-label-icon">🩺</span>
+                  <span>Servicio</span>
+                </div>
+                <span class="summary-val" id="summary-val-servicio"
+                  >Por seleccionar</span
+                >
+              </div>
+
+              <div class="summary-row summary-row-profesional" id="summary-item-profesional">
+                <div class="summary-label-wrap">
+                  <span class="summary-label-icon">👨‍⚕️</span>
+                  <span>Profesional</span>
+                </div>
+                <div class="summary-prof-display" id="summary-prof-display">
+                  <div class="summary-prof-thumb-wrap" id="summary-prof-thumb-wrap" style="display: none;"></div>
+                  <div class="summary-prof-details">
+                    <strong class="summary-prof-name" id="summary-val-profesional">Cualquier disponible</strong>
+                    <span class="summary-prof-desc" id="summary-prof-specialty">Asignación automática según disponibilidad</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="summary-row" id="summary-item-fecha">
+                <div class="summary-label-wrap">
+                  <span class="summary-label-icon">📅</span>
+                  <span>Fecha / Hora</span>
+                </div>
+                <span class="summary-val">
+                  <span id="summary-val-fecha">Por seleccionar</span>
+                  <span id="summary-val-hora"></span>
+                </span>
+              </div>
+
+              <div class="summary-total-row">
+                <span class="summary-total-label">Total estimado</span>
+                <span class="summary-total-price" id="summary-val-total"
+                  >$0</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarjeta Ilustración Japonesa Editorial Ukiyo-e -->
+          <div class="booking-ukiyo-card">
+            <div class="ukiyo-art-frame" aria-hidden="true">
+              <svg
+                viewBox="0 0 280 140"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <!-- Sol Rojo de Fondo -->
+                <circle
+                  cx="140"
+                  cy="50"
+                  r="32"
+                  fill="#C83B32"
+                  fill-opacity="0.85"
+                />
+                <!-- Silueta Monte Fuji -->
+                <path
+                  d="M40 140 L120 45 C130 35 150 35 160 45 L240 140 Z"
+                  fill="#26364A"
+                  fill-opacity="0.1"
+                />
+                <path
+                  d="M120 45 C130 35 150 35 160 45 L150 60 C140 55 135 55 130 60 Z"
+                  fill="#FFFDF8"
+                  fill-opacity="0.8"
+                />
+                <!-- Ondas Seigaiha -->
+                <path
+                  d="M0 140 C50 125 100 130 140 125 C180 120 230 135 280 125 L280 140 Z"
+                  fill="#B28A4A"
+                  fill-opacity="0.12"
+                />
+                <!-- Aves Pequeñas -->
+                <path
+                  d="M70 40 Q75 35 80 40 Q85 35 90 40"
+                  stroke="#1D1D1B"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                  fill="none"
+                  opacity="0.4"
+                />
+                <path
+                  d="M190 30 Q194 26 198 30 Q202 26 206 30"
+                  stroke="#1D1D1B"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                  fill="none"
+                  opacity="0.3"
+                />
+              </svg>
+            </div>
+            <p class="ukiyo-motto-jp">すべての命に、<br />最高のケアを。</p>
+            <p class="ukiyo-motto-es">El mejor cuidado para cada vida.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+
+
+    <!-- ═══ 4. FOOTER JAPONÉS EDITORIAL ═══ -->
+    <footer class="jp-footer">
+      <div class="jp-footer-inner">
+        <div class="jp-footer-grid">
+          <div class="jp-footer-brand">
+            <h4>PET LAND · CLÍNICA VETERINARIA</h4>
+            <p>
+              Medicina veterinaria de excelencia, tecnología médica avanzada y
+              trato compasivo inspirado en la armonía y cuidado natural.
+            </p>
+          </div>
+
+          <div class="jp-footer-col">
+            <h5>Servicios</h5>
+            <ul>
+              <li><a href="index.html#servicios">Consulta General</a></li>
+              <li><a href="index.html#servicios">Vacunación</a></li>
+              <li><a href="index.html#servicios">Cirugía</a></li>
+              <li><a href="index.html#servicios">Urgencias 24h</a></li>
+            </ul>
+          </div>
+
+          <div class="jp-footer-col">
+            <h5>Clínica</h5>
+            <ul>
+              <li><a href="index.html#filosofia">Filosofía</a></li>
+              <li><a href="index.html#especialistas">Equipo Médico</a></li>
+              <li><a href="index.html#contacto">Ubicación</a></li>
+              <li><a href="panel-cliente.html">Portal de Tutores</a></li>
+            </ul>
+          </div>
+
+          <div class="jp-footer-col">
+            <h5>Contacto & Urgencias</h5>
+            <p
+              style="
+                color: #fffdf8;
+                font-weight: 700;
+                font-size: 1.1rem;
+                margin-bottom: 6px;
+              "
+            >
+              <a href="tel:+56228904500" style="color: inherit; text-decoration: none;">+56 2 2890 4500</a>
+            </p>
+            <p style="font-size: 0.85rem; color: #a0988c">
+              Av. Concha y Toro 2450, Puente Alto · Región Metropolitana
+            </p>
+          </div>
+        </div>
+
+        <div class="jp-footer-bottom">
+          <p>
+            &copy; 2026 Clínica Veterinaria Pet Land. Todos los derechos
+            reservados.
+          </p>
+          <p>
+            <a
+              href="index.html"
+              style="color: var(--color-gold); text-decoration: none"
+              >Volver al inicio</a
+            >
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/petland-datepicker.js?v=20261028-fase14-2-v1"></script>
+    <script src="js/agendar.js?v=20261028-fase14-2-v1"></script>
+  </body>
+</html>

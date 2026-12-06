@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Administración — Clínica Veterinaria Pet Land</title>
+    <meta
+      name="description"
+      content="Panel de administración profesional para la gestión médica y operativa de Clínica Veterinaria Pet Land."
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="assets/images/logo/logo-petland-seal.png?v=20260917-favicon"
+    />
+
+    <!-- Google Fonts & Estilos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="css/panel-admin.css?v=20261115-encabezado-petland-produccion-v1"
+    />
+    <link
+      rel="stylesheet"
+      href="css/petland-datepicker.css?v=20261028-fase14-3-v1"
+    />
+    <link
+      rel="stylesheet"
+      href="css/profile-dropdown.css?v=20260916-status-alignment-v1"
+    />
+    <style>
+      body.panel-preload-hidden {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+    </style>
+    <script>
+      // Control de restauración de scroll nativo y F5 SPA en Panel Administrador
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      (function () {
+        try {
+          var hash = (window.location.hash || "")
+            .replace("#", "")
+            .trim()
+            .toLowerCase();
+          var stored =
+            sessionStorage.getItem("petland_admin_active_section") ||
+            localStorage.getItem("petland_admin_module");
+          var raw = (hash || stored || "dashboard").toLowerCase();
+          var valid = [
+            "dashboard",
+            "citas",
+            "clientes",
+            "mascotas",
+            "profesionales",
+            "servicios",
+            "horarios",
+            "usuarios",
+            "solicitudes",
+            "opiniones",
+            "mensajes",
+            "reportes",
+            "configuracion",
+          ];
+          var canonical = valid.indexOf(raw) !== -1 ? raw : "dashboard";
+          window.__PETLAND_ADMIN_INIT_MOD__ = canonical;
+
+          var savedY = sessionStorage.getItem("petland_admin_scroll_y");
+          var targetY =
+            savedY !== null && !isNaN(Number(savedY))
+              ? Math.max(0, parseInt(savedY, 10))
+              : 0;
+          window.__PETLAND_ADMIN_TARGET_Y__ = targetY;
+
+          var styleEl = document.createElement("style");
+          styleEl.id = "petland-admin-f5-style";
+          var cssRules = "";
+          if (targetY > 0) {
+            cssRules +=
+              "#admin-main-content { min-height: calc(100vh + " +
+              (targetY + 50) +
+              "px) !important; } ";
+          }
+          styleEl.textContent = cssRules;
+          document.head.appendChild(styleEl);
+
+          if (targetY > 0) {
+            window.scrollTo(0, targetY);
+            document.documentElement.scrollTop = targetY;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="admin-body panel-preload-hidden">
+    <script>
+      (function () {
+        var targetY = window.__PETLAND_ADMIN_TARGET_Y__;
+        if (targetY && targetY > 0) {
+          window.scrollTo(0, targetY);
+          document.documentElement.scrollTop = targetY;
+          if (document.body) document.body.scrollTop = targetY;
+        }
+      })();
+    </script>
+
+    <!-- Marcas de agua japonesas en segundo plano -->
+    <div class="admin-content-bg-decor" aria-hidden="true">
+      <div class="decor-seigaiha-top-right"></div>
+      <div class="decor-fuji-silhouette"></div>
+      <div class="decor-sakura-bottom-left"></div>
+    </div>
+
+    <div class="admin-portal">
+      <!-- Overlay móvil para sidebar -->
+      <div class="admin-sidebar-overlay" id="admin-sidebar-overlay"></div>
+
+      <!-- Sidebar Principal Japonés Editorial -->
+      <aside
+        class="admin-sidebar"
+        id="admin-sidebar"
+        aria-label="Menú principal de administración"
+      >
+        <div class="admin-sidebar-header">
+          <a
+            href="index.html"
+            class="admin-brand"
+            title="Ir al sitio público de Pet Land"
+          >
+            <div class="admin-brand-icon">
+              <img
+                src="assets/images/logo/logo-petland-seal.png"
+                alt="Pet Land Sello Oficial"
+                width="40"
+                height="40"
+                onerror="
+                  this.style.display = 'none';
+                  this.nextElementSibling.style.display = 'block';
+                "
+              />
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                style="display: none; width: 20px; height: 20px"
+              >
+                <path
+                  d="M12 4.5C12 4.5 9 1 5.5 1S1 4 1 7c0 4 5 9.5 11 15.5C18 16.5 23 11 23 7c0-3-2-6-4.5-6S12 4.5 12 4.5z"
+                />
+              </svg>
+            </div>
+            <div class="admin-brand-titles">
+              <span class="admin-brand-name">PET <em>LAND</em></span>
+              <span class="admin-brand-sub">CLÍNICA<br />VETERINARIA</span>
+            </div>
+          </a>
+          <span class="admin-role-badge">ADMINISTRADOR</span>
+        </div>
+
+        <nav class="admin-sidebar-nav">
+          <div class="admin-nav-group-title">Principal</div>
+
+          <a
+            href="#dashboard"
+            class="admin-nav-item"
+            id="nav-item-dashboard"
+            data-module="dashboard"
+            onclick="
+              navegarASeccion('dashboard', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </span>
+            <span class="nav-label">Inicio</span>
+          </a>
+
+          <a
+            href="#citas"
+            class="admin-nav-item"
+            id="nav-item-citas"
+            data-module="citas"
+            onclick="
+              navegarASeccion('citas', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </span>
+            <span class="nav-label">Gestión de citas</span>
+            <span class="nav-pill" id="sidebar-citas-badge">0</span>
+          </a>
+
+          <a
+            href="#clientes"
+            class="admin-nav-item"
+            id="nav-item-clientes"
+            data-module="clientes"
+            onclick="
+              navegarASeccion('clientes', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+            <span class="nav-label">Gestión de clientes</span>
+          </a>
+
+          <a
+            href="#mascotas"
+            class="admin-nav-item"
+            id="nav-item-mascotas"
+            data-module="mascotas"
+            onclick="
+              navegarASeccion('mascotas', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"
+                />
+                <path
+                  d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"
+                />
+                <path d="M8 14v.5" />
+                <path d="M16 14v.5" />
+                <path d="M11.25 16.25h1.5L12 17l-.75-.75Z" />
+                <path
+                  d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309m-9.243-6.082A8.801 8.801 0 0 1 12 5c.78 0 1.5.108 2.161.306"
+                />
+              </svg>
+            </span>
+            <span class="nav-label">Gestión de mascotas</span>
+          </a>
+
+          <div class="admin-nav-group-title">Gestión</div>
+
+          <a
+            href="#profesionales"
+            class="admin-nav-item"
+            id="nav-item-profesionales"
+            data-module="profesionales"
+            onclick="
+              navegarASeccion('profesionales', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4.5 3v5a4.5 4.5 0 0 0 9 0V3" />
+                <path d="M6 3H3" />
+                <path d="M15 3h-3" />
+                <path d="M9 12.5V17a4 4 0 0 0 8 0v-3" />
+                <circle cx="17" cy="11" r="3" />
+              </svg>
+            </span>
+            <span class="nav-label">Equipo médico veterinario</span>
+          </a>
+
+          <a
+            href="#servicios"
+            class="admin-nav-item"
+            id="nav-item-servicios"
+            data-module="servicios"
+            onclick="
+              navegarASeccion('servicios', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"
+                />
+                <line x1="7" y1="7" x2="7.01" y2="7" />
+              </svg>
+            </span>
+            <span class="nav-label">Servicios veterinarios</span>
+          </a>
+
+          <a
+            href="#horarios"
+            class="admin-nav-item"
+            id="nav-item-horarios"
+            data-module="horarios"
+            onclick="
+              navegarASeccion('horarios', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+            <span class="nav-label">Horarios de atención</span>
+          </a>
+
+          <a
+            href="#usuarios"
+            class="admin-nav-item"
+            id="nav-item-usuarios"
+            data-module="usuarios"
+            onclick="
+              navegarASeccion('usuarios', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+            <span class="nav-label">Usuarios del sistema</span>
+          </a>
+
+          <a
+            href="#solicitudes"
+            class="admin-nav-item"
+            id="nav-item-solicitudes"
+            data-module="solicitudes"
+            onclick="
+              navegarASeccion('solicitudes', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+            </span>
+            <span class="nav-label">Inventario y reposición</span>
+            <span
+              class="nav-pill"
+              id="sidebar-solicitudes-badge"
+              style="display: none"
+              >0</span
+            >
+          </a>
+
+          <a
+            href="#opiniones"
+            class="admin-nav-item"
+            id="nav-item-opiniones"
+            data-module="opiniones"
+            onclick="
+              navegarASeccion('opiniones', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                />
+              </svg>
+            </span>
+            <span class="nav-label">Opiniones y testimonios</span>
+          </a>
+
+          <a
+            href="#mensajes"
+            class="admin-nav-item"
+            id="nav-item-mensajes"
+            data-module="mensajes"
+            onclick="
+              navegarASeccion('mensajes', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                />
+                <polyline points="22,6 12,13 2,6" />
+              </svg>
+            </span>
+            <span class="nav-label">Mensajes de contacto</span>
+            <span
+              class="nav-pill"
+              id="sidebar-mensajes-badge"
+              style="display: none"
+              >0</span
+            >
+          </a>
+
+          <a
+            href="#reportes"
+            class="admin-nav-item"
+            id="nav-item-reportes"
+            data-module="reportes"
+            onclick="
+              navegarASeccion('reportes', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+            </span>
+            <span class="nav-label">Reportes y estadísticas</span>
+          </a>
+
+          <div class="admin-nav-group-title">Sistema</div>
+
+          <a
+            href="#configuracion"
+            class="admin-nav-item"
+            id="nav-item-configuracion"
+            data-module="configuracion"
+            onclick="
+              navegarASeccion('configuracion', event);
+              return false;
+            "
+          >
+            <span class="nav-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                />
+              </svg>
+            </span>
+            <span class="nav-label">Configuración del sistema</span>
+          </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+          <!-- 1. Cerrar sesión -->
+          <a
+            href="login.html"
+            class="admin-logout-btn"
+            onclick="
+              handleAdminLogout(event);
+              return false;
+            "
+            title="Cerrar sesión de administrador"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Cerrar sesión</span>
+          </a>
+
+          <!-- 2. Firma Japonesa -->
+          <div class="admin-sidebar-signature">富士山・桜・PET LAND</div>
+
+          <div class="admin-sidebar-footer-sep"></div>
+
+          <!-- 3. Usuario Conectado -->
+          <div class="admin-user-card">
+            <div class="admin-user-avatar">DA</div>
+            <div class="admin-user-details">
+              <div class="admin-user-name" id="admin-sidebar-user-name">Danilo Arias</div>
+              <span class="admin-user-role">admin@petland.cl</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Área de Contenido Principal y Topbar -->
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <!-- Zona Izquierda -->
+          <div class="admin-topbar-left">
+            <button
+              class="admin-sidebar-toggle"
+              id="admin-sidebar-toggle"
+              aria-label="Alternar menú lateral"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div class="admin-topbar-welcome">
+              <span class="admin-welcome-paw">🐾</span>
+              <span class="admin-welcome-text" id="admin-welcome-msg"
+                >Hola,
+                <strong class="admin-user-name" id="admin-topbar-user-name">Administrador</strong></span
+              >
+            </div>
+          </div>
+
+          <!-- Zona Central: Inmóvil y Centrada -->
+          <div class="admin-topbar-center">
+            <div class="admin-topbar-breadcrumb">
+              <span class="admin-breadcrumb-label"
+                >PORTAL DE ADMINISTRACIÓN</span
+              >
+              <span class="admin-breadcrumb-sep">/</span>
+              <span class="admin-breadcrumb-current" id="admin-topbar-title"
+                >INICIO</span
+              >
+            </div>
+            <!-- Elemento oculto para compatibilidad con JS -->
+            <span id="admin-topbar-breadcrumb" style="display: none"
+              >Pet Land / Panel</span
+            >
+            <input type="hidden" id="admin-global-search-input" />
+          </div>
+
+          <!-- Zona Derecha: Herramientas y Chip -->
+          <div class="admin-topbar-right">
+            <!-- Botón Calendario -->
+            <button
+              type="button"
+              class="admin-topbar-tool-btn"
+              id="admin-btn-calendar"
+              onclick="openNewAppointmentModal()"
+              title="Agendar nueva cita médica"
+              aria-label="Agendar nueva cita médica"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#FFFFFF"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </button>
+
+            <!-- Botón de notificaciones -->
+            <div class="admin-notif-wrapper" id="admin-notif-wrapper">
+              <button
+                type="button"
+                class="admin-topbar-tool-btn"
+                id="admin-btn-notifs"
+                aria-label="Notificaciones del sistema"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="Notificaciones"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                <span
+                  class="admin-badge-count"
+                  id="admin-notif-badge"
+                  style="display: none"
+                  >0</span
+                >
+              </button>
+
+              <!-- Dropdown Notificaciones -->
+              <div
+                class="admin-notif-popover"
+                id="admin-notif-popover"
+                role="dialog"
+                aria-label="Panel de notificaciones"
+              >
+                <div class="admin-notif-header">
+                  <div class="admin-notif-header-title">
+                    <h4>Notificaciones</h4>
+                    <span
+                      class="admin-notif-badge-pill"
+                      id="admin-notif-header-count"
+                      >Al día</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    class="admin-notif-link-btn"
+                    id="admin-notif-btn-all"
+                    title="Ver gestión de citas"
+                  >
+                    Ver todas
+                  </button>
+                </div>
+                <div
+                  class="admin-notif-list"
+                  id="admin-topbar-notif-list"
+                  role="feed"
+                  aria-busy="false"
+                >
+                  <div class="admin-notif-state-box">
+                    <div class="admin-notif-spinner"></div>
+                    <span>Cargando notificaciones...</span>
+                  </div>
+                </div>
+                <div class="admin-notif-footer" id="admin-notif-footer">
+                  <button
+                    type="button"
+                    class="admin-notif-footer-btn"
+                    id="admin-notif-btn-read-all"
+                  >
+                    Marcar todas como leídas
+                  </button>
+                  <button
+                    type="button"
+                    class="admin-notif-footer-btn"
+                    id="admin-notif-btn-clear-read"
+                  >
+                    Limpiar leídas
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Profile Dropdown -->
+            <div
+              class="topbar-user-dropdown-wrapper"
+              id="admin-profile-dropdown-wrapper"
+            >
+              <button
+                type="button"
+                class="admin-user-chip topbar-user-btn"
+                id="admin-profile-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="Mi perfil y opciones"
+              >
+                <div class="admin-user-chip-avatar">AD</div>
+                <div class="admin-user-chip-meta">
+                  <span class="admin-user-chip-name">Administrador</span>
+                  <span class="admin-user-chip-role">ADMINISTRADOR</span>
+                </div>
+                <svg
+                  class="topbar-user-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="14"
+                  height="14"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+
+              <!-- Menú Desplegable -->
+              <div class="topbar-user-menu" id="admin-profile-menu" role="menu">
+                <button
+                  type="button"
+                  class="topbar-user-menu-item"
+                  id="admin-menu-perfil"
+                  role="menuitem"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span>Mi perfil</span>
+                </button>
+                <button
+                  type="button"
+                  class="topbar-user-menu-item topbar-user-menu-item-danger"
+                  id="admin-menu-logout"
+                  role="menuitem"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Cerrar sesión</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Contenedor Dinámico de Módulos (Renderizado por JavaScript) -->
+        <main class="admin-content" id="admin-main-content">
+          <!-- Renderizado dinámico desde js/panel-admin.js -->
+        </main>
+      </div>
+    </div>
+
+    <!-- Sistema de Modal Universal Accesible -->
+    <div
+      class="admin-modal-backdrop"
+      id="admin-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="admin-modal" id="admin-modal-box">
+        <div class="admin-modal-header">
+          <div class="admin-modal-header-titles">
+            <span class="admin-modal-kicker">NUEVA RESERVA ／ PET LAND</span>
+            <h3 id="admin-modal-title">Agendar Nueva Cita Médica</h3>
+          </div>
+          <button
+            class="admin-modal-close"
+            onclick="closeModal()"
+            aria-label="Cerrar ventana modal"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="20"
+              height="20"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="admin-modal-body" id="admin-modal-body">
+          <!-- Contenido dinámico del modal -->
+        </div>
+        <div class="admin-modal-footer" id="admin-modal-footer">
+          <!-- Botones de acción dinámicos -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal "Mi Perfil" Universal -->
+    <div
+      class="modal-perfil-backdrop"
+      id="modal-mi-perfil-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+    >
+      <div class="modal-perfil-box">
+        <div class="modal-perfil-header">
+          <div class="modal-perfil-header-title">
+            <span class="modal-perfil-kicker">CUENTA ／ PERFIL DE USUARIO</span>
+            <h3>Mi Perfil</h3>
+          </div>
+          <button
+            type="button"
+            class="modal-perfil-close-btn"
+            id="modal-mi-perfil-close"
+            aria-label="Cerrar modal"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-perfil-body">
+          <div class="modal-perfil-avatar-wrap">
+            <div class="modal-perfil-avatar" id="modal-perfil-avatar">AD</div>
+            <div class="modal-perfil-user-badge">
+              <span class="modal-perfil-name" id="modal-perfil-nombre"
+                >Cargando...</span
+              >
+              <span class="modal-perfil-role-tag" id="modal-perfil-rol"
+                >Administrador</span
+              >
+            </div>
+          </div>
+
+          <div class="modal-perfil-info-grid">
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Nombre Completo</label>
+              <div class="modal-perfil-value" id="modal-perfil-nombre-full">
+                —
+              </div>
+            </div>
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Correo Electrónico</label>
+              <div class="modal-perfil-value" id="modal-perfil-email">—</div>
+            </div>
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Rol del Usuario</label>
+              <div class="modal-perfil-value" id="modal-perfil-rol-desc">
+                Administrador
+              </div>
+            </div>
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Estado de la Cuenta</label>
+              <div class="modal-perfil-value" id="modal-perfil-estado">
+                <span
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    background: #ebf2e8;
+                    color: #65745a;
+                    padding: 2px 10px;
+                    border-radius: 12px;
+                    font-size: 0.75rem;
+                    font-weight: 700;
+                    border: 1px solid #d1e2cb;
+                  "
+                  ><span
+                    style="
+                      width: 6px;
+                      height: 6px;
+                      border-radius: 50%;
+                      background: #65745a;
+                    "
+                  ></span
+                  >Activo</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Sección de Seguridad y Cambio de Contraseña Administrativa -->
+          <div class="modal-perfil-security-box" style="margin-top: 20px; padding-top: 18px; border-top: 1px solid #e5e7eb;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <h4 style="margin: 0; font-size: 0.92rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                Seguridad de la Cuenta
+              </h4>
+              <button type="button" class="admin-btn admin-btn-sm admin-btn-outline" id="btn-toggle-cambiar-password" style="font-size: 0.8rem; padding: 4px 10px; cursor: pointer;">
+                Cambiar Contraseña
+              </button>
+            </div>
+
+            <div id="form-cambio-password-admin-wrap" style="display: none; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-top: 10px;">
+              <form id="form-cambio-password-admin" novalidate>
+                <div style="margin-bottom: 10px;">
+                  <label for="adm-pass-actual" style="display: block; font-size: 0.8rem; font-weight: 600; color: #64748b; margin-bottom: 4px;">Contraseña Actual *</label>
+                  <input type="password" id="adm-pass-actual" class="admin-form-control" placeholder="••••••••" required autocomplete="current-password" style="width: 100%; box-sizing: border-box; font-size: 0.85rem; padding: 6px 10px;">
+                </div>
+                <div style="margin-bottom: 10px;">
+                  <label for="adm-pass-nueva" style="display: block; font-size: 0.8rem; font-weight: 600; color: #64748b; margin-bottom: 4px;">Nueva Contraseña (mín. 8 caracteres, letras y números) *</label>
+                  <input type="password" id="adm-pass-nueva" class="admin-form-control" placeholder="••••••••" required minlength="8" autocomplete="new-password" style="width: 100%; box-sizing: border-box; font-size: 0.85rem; padding: 6px 10px;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                  <label for="adm-pass-confirmar" style="display: block; font-size: 0.8rem; font-weight: 600; color: #64748b; margin-bottom: 4px;">Confirmar Nueva Contraseña *</label>
+                  <input type="password" id="adm-pass-confirmar" class="admin-form-control" placeholder="••••••••" required minlength="8" autocomplete="new-password" style="width: 100%; box-sizing: border-box; font-size: 0.85rem; padding: 6px 10px;">
+                </div>
+                <div id="msg-cambio-password-admin" style="display: none; font-size: 0.8rem; padding: 8px 10px; border-radius: 6px; margin-bottom: 10px;"></div>
+                <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                  <button type="button" class="admin-btn admin-btn-sm admin-btn-outline" id="btn-cancelar-cambio-password" style="padding: 6px 12px; font-size: 0.82rem; cursor: pointer;">Cancelar</button>
+                  <button type="submit" class="admin-btn admin-btn-sm admin-btn-primary" id="btn-submit-cambio-password" style="padding: 6px 14px; font-size: 0.82rem; cursor: pointer;">Actualizar Contraseña</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="modal-perfil-footer">
+          <button
+            type="button"
+            class="admin-btn admin-btn-outline"
+            id="modal-mi-perfil-btn-cerrar"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenedor de Notificaciones Toast Flotantes -->
+    <div
+      class="admin-toast-container"
+      id="admin-toast-container"
+      aria-live="polite"
+    ></div>
+
+    <!-- Catálogo Oficial de Chile (16 Regiones y Comunas) -->
+    <script src="js/chile-regions-comunas.js?v=20260921-address-v1"></script>
+    <!-- Selector Oficial de Fecha Pet Land -->
+    <script src="js/petland-datepicker.js?v=20261028-fase14-2-v1"></script>
+    <!-- Lógica del Panel Administrativo -->
+    <script src="js/panel-admin.js?v=20261108-csrf-approval-v2"></script>
+    <script src="js/profile-dropdown.js?v=20260916-status-alignment-v1"></script>
+  </body>
+</html>

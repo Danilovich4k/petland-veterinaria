@@ -1,0 +1,3776 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal del Tutor — Pet Land Clínica Veterinaria</title>
+    <meta
+      name="description"
+      content="Gestiona citas, mascotas e historial clínico desde tu portal Pet Land Japanese Minimal Veterinary."
+    />
+    <link rel="icon" type="image/png" href="assets/images/logo/logo-petland-seal.png?v=20260917-favicon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&family=Noto+Serif+JP:wght@400;500;600;700&family=Noto+Sans:wght@300;400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="css/panel-cliente.css?v=20260926-reminders-design-v1"
+    />
+    <link
+      rel="stylesheet"
+      href="css/petland-datepicker.css?v=20261028-fase14-2-v1"
+    />
+    <link
+      rel="stylesheet"
+      href="css/profile-dropdown.css?v=20260916-form-agendar-layout-v1"
+    />
+    <style>
+      body.panel-preload-hidden {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+    </style>
+    <script>
+      // Control de restauración de scroll nativo y F5 SPA en Panel Cliente
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      (function () {
+        try {
+          var hash = (window.location.hash || "").replace("#", "").trim();
+          var stored =
+            sessionStorage.getItem("petland_cliente_active_section") ||
+            sessionStorage.getItem("cliente_seccion_activa");
+          var raw = (hash || stored || "inicio").replace("seccion-", "");
+          var valid = [
+            "inicio",
+            "mascotas",
+            "citas",
+            "agendar",
+            "historial",
+            "perfil",
+            "ficha-mascota",
+          ];
+          var canonical = valid.indexOf(raw) !== -1 ? raw : "inicio";
+          window.__PETLAND_CLIENTE_INIT_SEC__ = "seccion-" + canonical;
+          window.__INITIAL_CLIENTE_SECTION__ = "seccion-" + canonical;
+
+          var savedPetId =
+            sessionStorage.getItem("petland_cliente_ficha_pet_id") ||
+            sessionStorage.getItem("cliente_ficha_pet_id");
+          var targetPetId =
+            savedPetId !== null && !isNaN(Number(savedPetId)) && parseInt(savedPetId, 10) > 0
+              ? parseInt(savedPetId, 10)
+              : 0;
+          window.__PETLAND_CLIENTE_INIT_PET_ID__ = targetPetId;
+
+          var savedY = sessionStorage.getItem("petland_cliente_scroll_y");
+          var targetY =
+            savedY !== null && !isNaN(Number(savedY))
+              ? Math.max(0, parseInt(savedY, 10))
+              : 0;
+          window.__PETLAND_CLIENTE_TARGET_Y__ = targetY;
+
+          if (targetY > 0) {
+            var styleEl = document.createElement("style");
+            styleEl.id = "petland-cliente-f5-style";
+            styleEl.textContent =
+              "#seccion-" +
+              canonical +
+              " { min-height: calc(100vh + " +
+              (targetY + 50) +
+              "px) !important; }";
+            document.head.appendChild(styleEl);
+            window.scrollTo(0, targetY);
+            document.documentElement.scrollTop = targetY;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="panel-preload-hidden">
+    <script>
+      (function () {
+        try {
+          var sec = window.__PETLAND_CLIENTE_INIT_SEC__ || "seccion-inicio";
+          var secId = sec.indexOf("seccion-") === 0 ? sec : "seccion-" + sec;
+          var secEl = document.getElementById(secId);
+          if (secEl) secEl.classList.add("active");
+          var linkEl = document.getElementById("nav-" + secId);
+          if (linkEl) linkEl.classList.add("active");
+          var rawName = secId.replace("seccion-", "");
+          var topLink = document.getElementById("topbar-link-" + rawName);
+          if (topLink) topLink.classList.add("is-active");
+          var targetY = window.__PETLAND_CLIENTE_TARGET_Y__;
+          if (targetY && targetY > 0) {
+            window.scrollTo(0, targetY);
+            document.documentElement.scrollTop = targetY;
+            if (document.body) document.body.scrollTop = targetY;
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <div class="portal">
+      <!-- ═══ 1. BARRA LATERAL IZQUIERDA (Sidebar Japonés Fijo) ═══ -->
+      <aside
+        class="sidebar"
+        id="sidebar"
+        aria-label="Menú principal del cliente"
+      >
+        <!-- Fondo Washi, Bambú y Fuji en Sidebar -->
+        <div class="sidebar-bg-decor" aria-hidden="true">
+          <div class="sidebar-washi-layer"></div>
+          <div class="sidebar-fuji-bottom">
+            <svg
+              viewBox="0 0 260 90"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 90 L110 35 C120 28 140 28 150 35 L240 90 Z"
+                fill="#26364A"
+                fill-opacity="0.3"
+              />
+              <path
+                d="M110 35 C120 28 140 28 150 35 L140 45 C130 42 125 42 115 45 Z"
+                fill="#FFFDF8"
+                fill-opacity="0.6"
+              />
+            </svg>
+          </div>
+          <div class="sidebar-bamboo-bottom">
+            <svg
+              viewBox="0 0 70 100"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 100 L20 60 M20 58 L20 20"
+                stroke="#65745A"
+                stroke-width="2"
+                stroke-linecap="round"
+                opacity="0.4"
+              />
+              <path
+                d="M20 40 Q35 34 45 38 Q32 44 20 40 Z"
+                fill="#65745A"
+                fill-opacity="0.4"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Cabecera del Sidebar con Logo Oficial Pet Land -->
+        <div class="sidebar-header">
+          <a
+            href="index.html"
+            class="brand"
+            title="Ir al sitio público de Pet Land"
+          >
+            <div class="brand-seal" aria-hidden="true">
+              <img
+                src="assets/images/logo/logo-petland-seal.png"
+                alt="Sello Oficial Pet Land"
+                width="40"
+                height="40"
+              />
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">PET <em>LAND</em></span>
+              <span class="brand-sub">CLÍNICA VETERINARIA</span>
+            </div>
+          </a>
+          <span class="badge-role">Tutor</span>
+        </div>
+
+        <!-- Sello japonés decorativo en sidebar -->
+        <div class="sidebar-vet-seal">
+          <div class="seal-box">飼主</div>
+          <div class="seal-info">
+            <strong>PORTAL DEL TUTOR</strong>
+            <span>Atención Veterinaria</span>
+          </div>
+        </div>
+
+        <!-- Menú de Navegación Editorial -->
+        <nav class="sidebar-nav">
+          <span class="sidebar-nav-heading">Principal</span>
+          <a
+            href="#seccion-inicio"
+            class="sidebar-link"
+            id="nav-seccion-inicio"
+            onclick="cambiarSeccionCliente('seccion-inicio', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+            Inicio
+          </a>
+          <a
+            href="#seccion-mascotas"
+            class="sidebar-link"
+            id="nav-seccion-mascotas"
+            onclick="cambiarSeccionCliente('seccion-mascotas', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"
+              />
+              <path
+                d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"
+              />
+              <path d="M8 14v.5" />
+              <path d="M16 14v.5" />
+              <path d="M11.25 16.25h1.5L12 17l-.75-.75Z" />
+              <path
+                d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309m-9.243-6.082A8.801 8.801 0 0 1 12 5c.78 0 1.5.108 2.161.306"
+              />
+            </svg>
+            Mis mascotas
+          </a>
+          <a
+            href="#seccion-citas"
+            class="sidebar-link"
+            id="nav-seccion-citas"
+            onclick="cambiarSeccionCliente('seccion-citas', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Mis citas
+          </a>
+          <a
+            href="#seccion-agendar"
+            class="sidebar-link"
+            id="nav-seccion-agendar"
+            onclick="cambiarSeccionCliente('seccion-agendar', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="16" />
+              <line x1="8" y1="12" x2="16" y2="12" />
+            </svg>
+            Agendar hora
+          </a>
+          <a
+            href="#seccion-historial"
+            class="sidebar-link"
+            id="nav-seccion-historial"
+            onclick="cambiarSeccionCliente('seccion-historial', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            Historial médico
+          </a>
+
+          <div class="sidebar-sep"></div>
+          <span class="sidebar-nav-heading">Gestión & Ficha</span>
+          <a
+            href="#seccion-ficha-mascota"
+            class="sidebar-link"
+            id="nav-seccion-ficha-mascota"
+            onclick="cambiarSeccionCliente('seccion-ficha-mascota', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <line x1="12" y1="8" x2="12" y2="14" />
+              <line x1="9" y1="11" x2="15" y2="11" />
+            </svg>
+            Ficha médica
+          </a>
+          <a
+            href="#seccion-perfil"
+            class="sidebar-link"
+            id="nav-seccion-perfil"
+            onclick="cambiarSeccionCliente('seccion-perfil', event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            Mi perfil
+          </a>
+
+          <div class="sidebar-sep"></div>
+        </nav>
+
+        <!-- Pie del Sidebar: Identidad del Tutor -->
+        <div class="sidebar-footer">
+          <!-- 1. Cerrar sesión -->
+          <a
+            href="login.html"
+            class="client-logout-btn"
+            id="btn-cerrar-sesion"
+            onclick="cerrarSesionCliente(event)"
+            title="Cerrar sesión"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Cerrar sesión</span>
+          </a>
+
+          <!-- 2. Firma Japonesa -->
+          <div class="sidebar-signature">富士山・桜・PET LAND</div>
+
+          <div class="sidebar-footer-sep"></div>
+
+          <!-- 3. Usuario Conectado (Dinámico) -->
+          <div class="sidebar-user-card">
+            <div class="sidebar-avatar" id="sidebar-user-avatar">--</div>
+            <div class="sidebar-user-info">
+              <h4 id="sidebar-user-name">Cargando...</h4>
+              <span id="sidebar-user-email">...</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ═══ 2. CONTENIDO PRINCIPAL & TOPBAR EDITORIAL ═══ -->
+      <div class="main">
+        <!-- Header Superior -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              class="sidebar-toggle"
+              id="sidebar-toggle"
+              aria-label="Abrir menú"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div class="topbar-welcome">
+              <span class="topbar-welcome-paw" aria-hidden="true">🐾</span>
+              <span class="topbar-welcome-text" id="topbar-saludo-txt"
+                ><strong id="topbar-greeting-name">Cargando...</strong></span
+              >
+            </div>
+            <!-- Título dinámico para JS -->
+            <h1 id="topbar-title" style="display: none">Panel principal</h1>
+          </div>
+
+          <!-- Centro: Miga de Navegación Editorial Discreta -->
+          <div class="topbar-center" aria-label="Ubicación actual">
+            <div class="topbar-breadcrumb">
+              <span class="breadcrumb-label">PORTAL DIGITAL DEL TUTOR</span>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <span class="breadcrumb-current" id="topbar-breadcrumb-current"
+                >INICIO</span
+              >
+            </div>
+          </div>
+
+          <!-- Derecha: Botón Icono Calendario (Agendar hora) + Centro de Notificaciones + Avatar Tutor -->
+          <div class="topbar-actions">
+            <button
+              type="button"
+              class="btn-agendar-topbar"
+              id="cli-btn-calendar"
+              onclick="abrirModalAgendarCitaCliente(event)"
+              title="Agendar nueva cita médica"
+              aria-label="Agendar nueva cita médica"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </button>
+
+            <!-- Centro de Notificaciones del Cliente -->
+            <div class="cli-notif-wrapper" id="cli-notif-wrapper">
+              <button
+                type="button"
+                class="cli-topbar-tool-btn"
+                id="cli-btn-notifs"
+                aria-label="Notificaciones y recordatorios"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="Notificaciones"
+                onclick="toggleNotificacionesCliente(event)"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  width="18"
+                  height="18"
+                  aria-hidden="true"
+                >
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                <span
+                  class="cli-badge-count"
+                  id="cli-notif-badge"
+                  style="display: none"
+                  >0</span
+                >
+              </button>
+
+              <!-- Dropdown / Popover de Notificaciones -->
+              <div
+                class="cli-notif-popover"
+                id="cli-notif-popover"
+                role="dialog"
+                aria-label="Panel de notificaciones"
+              >
+                <div class="cli-notif-header">
+                  <div class="cli-notif-header-title">
+                    <h4>Notificaciones</h4>
+                    <span
+                      class="cli-notif-badge-pill"
+                      id="cli-notif-header-count"
+                      >Al día</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    class="cli-notif-link-btn"
+                    id="cli-notif-btn-all"
+                    onclick="cambiarSeccionCliente('seccion-citas', event); cerrarNotificacionesCliente();"
+                    title="Ver mis citas"
+                  >
+                    Mis citas
+                  </button>
+                </div>
+                <div
+                  class="cli-notif-list"
+                  id="cli-notif-list"
+                  role="feed"
+                  aria-busy="false"
+                >
+                  <div class="cli-notif-state-box">
+                    <div class="cli-notif-spinner"></div>
+                    <span>Cargando notificaciones...</span>
+                  </div>
+                </div>
+                <div class="cli-notif-footer" id="cli-notif-footer">
+                  <button
+                    type="button"
+                    class="cli-notif-footer-btn"
+                    id="cli-notif-btn-read-all"
+                    onclick="marcarNotificacionesLeidasCliente(event)"
+                  >
+                    Marcar todas como leídas
+                  </button>
+                  <button
+                    type="button"
+                    class="cli-notif-footer-btn"
+                    id="cli-notif-btn-clear-read"
+                    onclick="confirmarLimpiarLeidasCliente(event)"
+                  >
+                    Limpiar leídas
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Perfil Tutor Dropdown -->
+            <div
+              class="topbar-user-dropdown-wrapper"
+              id="cli-profile-dropdown-wrapper"
+            >
+              <button
+                type="button"
+                class="topbar-user-badge topbar-user-btn"
+                id="cli-profile-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="Mi perfil y opciones"
+              >
+                <div class="topbar-user-avatar" id="topbar-user-avatar">--</div>
+                <div class="topbar-user-meta">
+                  <span class="topbar-user-name" id="topbar-user-fullname"
+                    >Cargando...</span
+                  >
+                  <span class="topbar-user-role">TUTOR</span>
+                </div>
+                <svg
+                  class="topbar-user-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="14"
+                  height="14"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+
+              <!-- Menú Desplegable -->
+              <div class="topbar-user-menu" id="cli-profile-menu" role="menu">
+                <button
+                  type="button"
+                  class="topbar-user-menu-item"
+                  id="cli-menu-perfil"
+                  role="menuitem"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span>Mi perfil</span>
+                </button>
+                <button
+                  type="button"
+                  class="topbar-user-menu-item topbar-user-menu-item-danger"
+                  id="cli-menu-logout"
+                  role="menuitem"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Cerrar sesión</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Área Central de Contenido Dinámico -->
+        <main class="content">
+          <!-- ═══ SECCIÓN 1: INICIO (Dashboard Editorial Japonés) ═══ -->
+          <section id="seccion-inicio" class="panel-section">
+            <!-- ── 3. SECCIÓN DE BIENVENIDA (Banner Grande Horizontal) ── -->
+            <div class="jp-welcome-hero">
+              <div class="welcome-shoji-corner-tl" aria-hidden="true"></div>
+              <div class="welcome-shoji-corner-br" aria-hidden="true"></div>
+
+              <div class="jp-welcome-content">
+                <span class="welcome-kicker"
+                  >PORTAL DIGITAL DEL TUTOR ／ ようこそ</span
+                >
+                <h2 class="welcome-title-jp" id="welcome-user-name">
+                  Bienvenido(a) al Portal del Tutor
+                </h2>
+                <p class="welcome-lead">
+                  Tu espacio para cuidar y gestionar la salud de tus mascotas.
+                </p>
+                <div class="welcome-divider" aria-hidden="true"></div>
+                <p class="welcome-desc">
+                  Consulta tus próximas citas, revisa el historial clínico
+                  completo y administra las fichas de tus compañeros con calidez
+                  y dedicación.
+                </p>
+                <div class="welcome-hero-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    onclick="cambiarSeccionCliente('seccion-agendar', event)"
+                  >
+                    + Agendar nueva cita
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    onclick="abrirNuevaMascotaDesdeDashboard(event)"
+                  >
+                    + Registrar mascota
+                  </button>
+                </div>
+              </div>
+
+              <!-- Ilustración Japonesa: Sol Rojo, Monte Fuji, Sakura, Aves y Perro/Gato -->
+              <div class="jp-welcome-artwork" aria-hidden="true">
+                <svg
+                  viewBox="0 0 340 180"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <!-- Sol Naciente Rojo Suave -->
+                  <circle
+                    cx="240"
+                    cy="80"
+                    r="48"
+                    fill="#C63C32"
+                    fill-opacity="0.16"
+                  />
+
+                  <!-- Silueta Monte Fuji Tenue -->
+                  <path
+                    d="M120 180 L230 65 C240 55 260 55 270 65 L340 180 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M230 65 C240 55 260 55 270 65 L260 85 C250 80 245 80 235 85 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.6"
+                  />
+
+                  <!-- Ondas Seigaiha en Base -->
+                  <path
+                    d="M80 180 C110 165 140 170 170 165 C200 160 230 170 260 165 L340 180 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.2"
+                  />
+
+                  <!-- Ramas de Sakura -->
+                  <path
+                    d="M340 10 C290 25 240 35 190 70 M270 22 C240 5 210 10 180 25"
+                    stroke="#5B4638"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    opacity="0.35"
+                  />
+                  <circle
+                    cx="190"
+                    cy="70"
+                    r="5"
+                    fill="#C63C32"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="210"
+                    cy="10"
+                    r="5.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.6"
+                  />
+                  <circle
+                    cx="250"
+                    cy="30"
+                    r="4.5"
+                    fill="#F2C9C1"
+                    fill-opacity="0.7"
+                  />
+
+                  <!-- Siluetas de Perro y Gato -->
+                  <path
+                    d="M40 175 C40 150 55 145 65 135 C70 130 75 130 80 135 C88 142 90 160 90 175 Z"
+                    fill="#2D2A26"
+                    fill-opacity="0.25"
+                  />
+                  <path
+                    d="M95 175 C95 158 105 152 112 146 C115 142 118 142 120 146 C125 152 128 165 128 175 Z"
+                    fill="#B28A4A"
+                    fill-opacity="0.3"
+                  />
+
+                  <!-- Pequeños Pájaros en Vuelo -->
+                  <path
+                    d="M140 40 Q145 35 150 40 Q155 35 160 40"
+                    stroke="#5B4638"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M165 50 Q169 46 173 50 Q177 46 181 50"
+                    stroke="#5B4638"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    opacity="0.35"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- ── 4. TARJETAS DE RESUMEN (4 KPIs Minimalistas) ── -->
+            <div class="jp-stats-grid">
+              <!-- 01: Próxima Cita -->
+              <div class="jp-stat-card">
+                <div class="stat-card-top">
+                  <span class="stat-number-badge" id="stat-proxima-cita-count">00</span>
+                  <div class="stat-icon-wrap" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="stat-info-main">
+                  <h4>Próxima cita</h4>
+                  <span class="stat-action-link" id="dash-kpi-proxima-cita"
+                    >Consultando agenda...</span
+                  >
+                </div>
+              </div>
+
+              <!-- 02: Mis Mascotas -->
+              <a
+                href="#seccion-mascotas"
+                class="jp-stat-card"
+                onclick="cambiarSeccionCliente('seccion-mascotas', event)"
+              >
+                <div class="stat-card-top">
+                  <span class="stat-number-badge" id="stat-mascotas-count"
+                    >00</span
+                  >
+                  <div class="stat-icon-wrap" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="13" r="4" />
+                      <path
+                        d="M7 6.5C7 5.12 5.88 4 4.5 4S2 5.12 2 6.5C2 7.88 3.12 9 4.5 9"
+                      />
+                      <path
+                        d="M19.5 4C18.12 4 17 5.12 17 6.5c0 1.38 1.12 2.5 2.5 2.5S22 7.88 22 6.5C22 5.12 20.88 4 19.5 4z"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="stat-info-main">
+                  <h4>Mis mascotas</h4>
+                  <span class="stat-action-link">Ver todas →</span>
+                </div>
+              </a>
+
+              <!-- 03: Citas Pendientes -->
+              <a
+                href="#seccion-citas"
+                class="jp-stat-card"
+                onclick="cambiarSeccionCliente('seccion-citas', event)"
+              >
+                <div class="stat-card-top">
+                  <span class="stat-number-badge" id="stat-citas-count"
+                    >00</span
+                  >
+                  <div class="stat-icon-wrap" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="stat-info-main">
+                  <h4>Citas pendientes</h4>
+                  <span class="stat-action-link">Ver calendario →</span>
+                </div>
+              </a>
+
+              <!-- 04: Recordatorios -->
+              <a
+                href="#card-recordatorios"
+                class="jp-stat-card"
+                id="stat-card-recordatorios"
+                onclick="scrollToRecordatorios(event)"
+              >
+                <div class="stat-card-top">
+                  <span class="stat-number-badge" id="stat-atenciones-count"
+                    >00</span
+                  >
+                  <div class="stat-icon-wrap" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="stat-info-main">
+                  <h4>Recordatorios</h4>
+                  <span class="stat-action-link">Ver próximos →</span>
+                </div>
+              </a>
+            </div>
+
+            <!-- ── 10. SECCIÓN ACCESOS RÁPIDOS (6 Botones con Iconos) ── -->
+            <div
+              class="panel-card"
+              style="margin-bottom: 28px; padding: 22px 24px"
+            >
+              <div
+                class="panel-card-header"
+                style="margin-bottom: 14px; padding-bottom: 10px"
+              >
+                <h2>ACCESOS RÁPIDOS ／ クイック操作</h2>
+                <span class="panel-subtitle"
+                  >Acciones frecuentes para tu atención veterinaria</span
+                >
+              </div>
+              <div class="quick-actions-grid">
+                <a
+                  href="#seccion-agendar"
+                  class="quick-action-btn"
+                  onclick="cambiarSeccionCliente('seccion-agendar', event)"
+                >
+                  <div class="quick-action-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="16" />
+                      <line x1="8" y1="12" x2="16" y2="12" />
+                    </svg>
+                  </div>
+                  <span class="quick-action-label">Agendar cita</span>
+                </a>
+                <a
+                  href="#seccion-mascotas"
+                  class="quick-action-btn"
+                  onclick="abrirNuevaMascotaDesdeDashboard(event)"
+                >
+                  <div class="quick-action-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </div>
+                  <span class="quick-action-label">Agregar mascota</span>
+                </a>
+                <a
+                  href="#seccion-historial"
+                  class="quick-action-btn"
+                  onclick="cambiarSeccionCliente('seccion-historial', event)"
+                >
+                  <div class="quick-action-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                      />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                  </div>
+                  <span class="quick-action-label">Ver historial</span>
+                </a>
+                <a
+                  href="#seccion-citas"
+                  class="quick-action-btn"
+                  onclick="cambiarSeccionCliente('seccion-citas', event)"
+                >
+                  <div class="quick-action-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                    </svg>
+                  </div>
+                  <span class="quick-action-label">Mis citas</span>
+                </a>
+                <a
+                  href="#seccion-perfil"
+                  class="quick-action-btn"
+                  onclick="cambiarSeccionCliente('seccion-perfil', event)"
+                >
+                  <div class="quick-action-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                  </div>
+                  <span class="quick-action-label">Editar perfil</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- ── 5 & 6. COLUMNAS EDITORIALES DEL DASHBOARD ── -->
+            <div class="jp-dashboard-columns">
+              <!-- Columna Izquierda: Mascotas Destacadas + Próximas Citas -->
+              <div class="jp-dashboard-left">
+                <!-- 6. Sección Mis Mascotas / 家族 -->
+                <div class="panel-card">
+                  <div class="panel-card-header">
+                    <div>
+                      <h2>MIS MASCOTAS ／ 家族</h2>
+                      <p class="panel-subtitle">
+                        Acceso rápido a las fichas clínicas de tus pacientes
+                      </p>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        gap: 8px;
+                        align-items: center;
+                        flex-wrap: wrap;
+                      "
+                    >
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        onclick="abrirNuevaMascotaDesdeDashboard(event)"
+                      >
+                        + AGREGAR MASCOTA
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        onclick="
+                          cambiarSeccionCliente('seccion-mascotas', event)
+                        "
+                      >
+                        Ver todas →
+                      </button>
+                    </div>
+                  </div>
+                  <div class="pets-grid" id="dashboard-pets-grid">
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 28px 16px; background: #FAF7F0; border-radius: var(--radius-sm, 6px); border: 1px dashed var(--color-suna, #D1C7BD);">
+                      <p style="color: var(--color-muted); margin: 0; font-size: 0.88rem;">
+                        Cargando mascotas registradas...
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 8. Sección Mis Citas / 予約 -->
+                <div class="panel-card">
+                  <div class="panel-card-header">
+                    <div>
+                      <h2>MIS CITAS ／ 予約</h2>
+                      <p class="panel-subtitle">
+                        Consultas programadas y controles veterinarios
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      onclick="cambiarSeccionCliente('seccion-citas', event)"
+                    >
+                      Ver todas las citas →
+                    </button>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Fecha</th>
+                          <th>Hora</th>
+                          <th>Mascota</th>
+                          <th>Servicio</th>
+                          <th>Veterinario</th>
+                          <th>Estado</th>
+                        </tr>
+                      </thead>
+                      <tbody id="dashboard-citas-tbody">
+                        <tr>
+                          <td colspan="6" style="text-align: center; padding: 24px; color: var(--color-muted);">
+                            Cargando próximas citas...
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Columna Derecha: Tarjeta Próxima Cita + Recordatorios + Historial Reciente -->
+              <div class="jp-dashboard-right">
+                <!-- 5. Tarjeta Destacada: PRÓXIMA CITA -->
+                <div class="next-appointment-card" id="dashboard-next-appointment-card">
+                  <div class="card-header-badge">
+                    <span class="kicker-appointment">PRÓXIMA CITA</span>
+                    <span class="badge badge-pending">CONSULTANDO...</span>
+                  </div>
+                  <div class="empty-state-compact" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px 16px; text-align: center; color: var(--color-muted); background: var(--color-washi-light); border: 1px dashed var(--color-suna); border-radius: var(--radius-sm); margin: 12px 0;">
+                    <div style="font-size: 1.5rem;" aria-hidden="true">⏳</div>
+                    <span style="font-size: 0.82rem;">Cargando información de tu próxima cita...</span>
+                  </div>
+                </div>
+
+                <!-- 7. Panel de Recordatorios / お知らせ -->
+                <div
+                  class="panel-card"
+                  id="card-recordatorios"
+                  style="padding: 22px 20px"
+                >
+                  <div
+                    class="panel-card-header"
+                    style="
+                      margin-bottom: 14px;
+                      padding-bottom: 10px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: space-between;
+                      gap: 8px;
+                    "
+                  >
+                    <h2>RECORDATORIOS ／ お知らせ</h2>
+                    <span
+                      class="badge badge-pending"
+                      id="badge-recordatorios-total"
+                      style="font-size: 0.7rem"
+                      >0 pendientes</span
+                    >
+                  </div>
+                  <div class="reminders-list" id="dashboard-reminders-list">
+                    <div
+                      class="empty-state-compact"
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 6px;
+                        padding: 24px 16px;
+                        text-align: center;
+                        color: var(--color-muted);
+                        background: var(--color-washi-light);
+                        border: 1px dashed var(--color-suna);
+                        border-radius: var(--radius-sm);
+                      "
+                    >
+                      <div
+                        style="font-size: 1.4rem; margin-bottom: 2px"
+                        aria-hidden="true"
+                      >
+                        🔔
+                      </div>
+                      <strong
+                        style="color: var(--color-sumi); font-size: 0.88rem"
+                        >Sin recordatorios pendientes</strong
+                      >
+                      <span style="font-size: 0.78rem; line-height: 1.35"
+                        >No tienes recordatorios veterinarios próximos
+                        registrados.</span
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 9. Historial Reciente -->
+                <div class="panel-card" style="padding: 22px 20px">
+                  <div
+                    class="panel-card-header"
+                    style="margin-bottom: 14px; padding-bottom: 10px"
+                  >
+                    <h2>HISTORIAL RECIENTE</h2>
+                  </div>
+                  <div class="recent-history-list" id="dashboard-recent-history-list">
+                    <div
+                      class="empty-state-compact"
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 6px;
+                        padding: 22px 16px;
+                        text-align: center;
+                        color: var(--color-muted);
+                        background: var(--color-washi-light);
+                        border: 1px dashed var(--color-suna);
+                        border-radius: var(--radius-sm);
+                      "
+                    >
+                      <div
+                        style="font-size: 1.4rem; margin-bottom: 2px"
+                        aria-hidden="true"
+                      >
+                        📋
+                      </div>
+                      <strong
+                        style="color: var(--color-sumi); font-size: 0.88rem"
+                        >Todavía no tienes atenciones registradas</strong
+                      >
+                      <span style="font-size: 0.78rem; line-height: 1.35"
+                        >El historial de consultas y diagnósticos se actualizará
+                        aquí tras cada atención médica.</span
+                      >
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm btn-block"
+                    style="margin-top: 14px"
+                    onclick="cambiarSeccionCliente('seccion-historial', event)"
+                  >
+                    VER HISTORIAL COMPLETO →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ SECCIÓN 2: MIS MASCOTAS ═══ -->
+          <section id="seccion-mascotas" class="panel-section">
+            <div class="client-module-header">
+              <div class="client-module-title-area">
+                <div class="client-header-kicker">
+                  <span class="client-hanko-seal">家族</span>
+                  <span class="client-kicker-text">PET LAND ／ 家族</span>
+                </div>
+                <h2 class="client-header-title">Mis mascotas registradas</h2>
+                <div class="client-header-divider-vermilion"></div>
+                <p class="client-header-subtitle">
+                  Catálogo de pacientes veterinarios a tu cuidado y acceso a sus
+                  fichas
+                </p>
+              </div>
+              <div class="client-module-controls">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  id="btn-abrir-form-mascota"
+                  onclick="toggleFormularioNuevaMascota(event)"
+                >
+                  + AÑADIR MASCOTA
+                </button>
+              </div>
+              <div class="client-header-art-wrap" aria-hidden="true">
+                <svg
+                  class="client-header-art-svg"
+                  viewBox="0 0 240 110"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="180"
+                    cy="40"
+                    r="22"
+                    fill="#C63C32"
+                    opacity="0.35"
+                  />
+                  <path
+                    d="M120 110 L165 48 Q180 32 195 48 L240 110 Z"
+                    fill="#65745A"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M165 48 Q180 32 195 48 L190 58 Q180 52 170 58 Z"
+                    fill="#FFFDF8"
+                  />
+                  <circle cx="50" cy="70" r="8" fill="#B28A4A" opacity="0.4" />
+                  <circle cx="40" cy="55" r="4" fill="#B28A4A" opacity="0.4" />
+                  <circle
+                    cx="50"
+                    cy="48"
+                    r="4.5"
+                    fill="#B28A4A"
+                    opacity="0.4"
+                  />
+                  <circle cx="62" cy="55" r="4" fill="#B28A4A" opacity="0.4" />
+                  <path
+                    d="M80 110 Q110 70 150 85 Q170 55 200 60"
+                    stroke="#B28A4A"
+                    stroke-width="1.5"
+                    fill="none"
+                  />
+                  <circle
+                    cx="150"
+                    cy="85"
+                    r="4"
+                    fill="#C63C32"
+                    opacity="0.55"
+                  />
+                  <circle
+                    cx="170"
+                    cy="55"
+                    r="3.5"
+                    fill="#C63C32"
+                    opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <!-- Formulario Integrado para Añadir Mascota -->
+              <div
+                id="card-form-nueva-mascota"
+                style="
+                  display: none;
+                  margin-bottom: 20px;
+                  padding: 22px;
+                  background: var(--color-shiro);
+                  border: 1.5px solid var(--color-gold);
+                  border-radius: var(--radius-md);
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 14px;
+                  "
+                >
+                  <h3
+                    style="
+                      margin: 0;
+                      font-family: var(--font-serif);
+                      font-size: 1.1rem;
+                      color: var(--color-sumi);
+                      font-weight: 700;
+                    "
+                  >
+                    Registrar nueva mascota
+                  </h3>
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    onclick="toggleFormularioNuevaMascota(event, false)"
+                    style="padding: 4px 10px; font-size: 13px"
+                  >
+                    ✕ Cerrar
+                  </button>
+                </div>
+
+                <div
+                  id="nueva-pet-alert-box"
+                  style="
+                    display: none;
+                    margin-bottom: 14px;
+                    padding: 10px 14px;
+                    border-radius: 4px;
+                    font-size: 14px;
+                  "
+                ></div>
+
+                <form
+                  id="form-nueva-mascota-panel"
+                  onsubmit="guardarMascotaPanel(event)"
+                >
+                  <div class="client-form-grid">
+                    <!-- Fila 1: Nombre y Especie -->
+                    <div class="form-group">
+                      <label for="nueva-pet-nombre"
+                        >Nombre de la mascota *</label
+                      >
+                      <input
+                        type="text"
+                        id="nueva-pet-nombre"
+                        class="form-control"
+                        placeholder="Ej: Max, Luna, Toby"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="nueva-pet-especie">Especie *</label>
+                      <select
+                        id="nueva-pet-especie"
+                        class="form-control"
+                        onchange="actualizarPreviewEspecieNuevaMascota()"
+                        required
+                      >
+                        <option value="">Selecciona especie...</option>
+                        <option value="Canino">Perro / Canino</option>
+                        <option value="Felino">Gato / Felino</option>
+                        <option value="Exótico">Otra / Exótico</option>
+                      </select>
+                    </div>
+
+                    <!-- Fila 2: Raza y Sexo -->
+                    <div class="form-group">
+                      <label for="nueva-pet-raza">Raza</label>
+                      <input
+                        type="text"
+                        id="nueva-pet-raza"
+                        class="form-control"
+                        placeholder="Ej: Mestizo, Golden Retriever"
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="nueva-pet-sexo">Sexo</label>
+                      <select id="nueva-pet-sexo" class="form-control">
+                        <option value="Macho">Macho</option>
+                        <option value="Hembra">Hembra</option>
+                      </select>
+                    </div>
+
+                    <!-- Fila 3 - Columna Izquierda: Bloque de fotografía -->
+                    <div class="form-group pet-photo-form-group">
+                      <label for="nueva-pet-foto-input" class="pet-photo-label">
+                        Foto de la mascota
+                      </label>
+                      <div class="pet-photo-upload-card">
+                        <!-- Vista previa centrada con proporción 1:1 -->
+                        <div id="nueva-pet-foto-preview-box" class="pet-photo-preview-wrapper">
+                          <img
+                            id="nueva-pet-foto-img-preview"
+                            src="assets/images/mascotas/generic-dog.jpg"
+                            alt="Vista previa de foto"
+                            class="pet-photo-img-element"
+                          />
+                        </div>
+
+                        <!-- Indicador discreto de foto seleccionada -->
+                        <div id="nueva-pet-foto-status" class="pet-photo-status-badge" style="display: none;">
+                          <span class="status-icon">✓</span> Fotografía seleccionada
+                        </div>
+
+                        <!-- Acciones -->
+                        <div class="pet-photo-actions">
+                          <input
+                            type="file"
+                            id="nueva-pet-foto-input"
+                            accept="image/jpeg,image/jpg,image/png,image/webp"
+                            onchange="handleFileSelectMascotaPanel(event)"
+                            style="display: none;"
+                          />
+                          <button
+                            type="button"
+                            id="btn-subir-pet-foto"
+                            class="btn btn-outline btn-sm pet-photo-btn-subir"
+                            onclick="document.getElementById('nueva-pet-foto-input').click()"
+                          >
+                            📷 <span id="btn-subir-pet-foto-text">Subir fotografía</span>
+                          </button>
+                          <button
+                            type="button"
+                            id="btn-quitar-pet-foto"
+                            class="btn btn-outline btn-sm pet-photo-btn-quitar"
+                            onclick="quitarFotoMascotaPanel(event)"
+                            style="display: none;"
+                          >
+                            ✕ Quitar
+                          </button>
+                        </div>
+
+                        <!-- Información y especificaciones -->
+                        <div class="pet-photo-info">
+                          <p class="pet-photo-specs">JPG, PNG o WEBP · Máx. 5 MB</p>
+                          <p class="pet-photo-help">
+                            Opcional · Puedes agregar una fotografía de tu mascota. Si no agregas una, se mostrará una imagen genérica.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Fila 3 - Columna Derecha: Peso y Edad -->
+                    <div class="pet-details-col">
+                      <div class="form-group">
+                        <label for="nueva-pet-peso">Peso (kg)</label>
+                        <input
+                          type="number"
+                          step="0.1"
+                          id="nueva-pet-peso"
+                          class="form-control"
+                          placeholder="Ej: 8.5"
+                        />
+                      </div>
+                      <div class="form-group">
+                        <label for="nueva-pet-edad">Edad aproximada (años)</label>
+                        <input
+                          type="number"
+                          min="0"
+                          max="35"
+                          step="1"
+                          id="nueva-pet-edad"
+                          class="form-control"
+                          placeholder="Ej: 3"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Fila 4: Alergias o notas médicas (Ancho Completo) -->
+                    <div class="form-group full-width">
+                      <label for="nueva-pet-notas"
+                        >Alergias o notas médicas</label
+                      >
+                      <input
+                        type="text"
+                        id="nueva-pet-notas"
+                        class="form-control"
+                        placeholder="Ej: Alérgico a antipulgas, sensible de piel..."
+                      />
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: flex-end;
+                      gap: 10px;
+                      margin-top: 16px;
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      id="btn-cancelar-pet-panel"
+                      onclick="toggleFormularioNuevaMascota(event, false)"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      class="btn btn-primary btn-sm"
+                      id="btn-guardar-pet-panel"
+                    >
+                      Guardar mascota
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="pets-grid" id="mascotas-grid-full">
+                <p style="color: var(--color-muted); padding: 16px">
+                  Cargando catálogo de mascotas...
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ SECCIÓN 3: MIS CITAS ═══ -->
+          <section id="seccion-citas" class="panel-section">
+            <div class="client-module-header">
+              <div class="client-module-title-area">
+                <div class="client-header-kicker">
+                  <span class="client-hanko-seal">予約</span>
+                  <span class="client-kicker-text">PET LAND ／ 予約</span>
+                </div>
+                <h2 class="client-header-title">Mis citas veterinarias</h2>
+                <div class="client-header-divider-vermilion"></div>
+                <p class="client-header-subtitle">
+                  Historial de reservas, consultas programadas y controles
+                  médicos
+                </p>
+              </div>
+              <div class="client-module-controls">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  onclick="cambiarSeccionCliente('seccion-agendar', event)"
+                >
+                  + Agendar nueva cita
+                </button>
+              </div>
+              <div class="client-header-art-wrap" aria-hidden="true">
+                <svg
+                  class="client-header-art-svg"
+                  viewBox="0 0 240 110"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="185"
+                    cy="38"
+                    r="22"
+                    fill="#C63C32"
+                    opacity="0.35"
+                  />
+                  <rect
+                    x="40"
+                    y="30"
+                    width="48"
+                    height="48"
+                    rx="6"
+                    stroke="#B28A4A"
+                    stroke-width="2"
+                    fill="none"
+                  />
+                  <line
+                    x1="40"
+                    y1="46"
+                    x2="88"
+                    y2="46"
+                    stroke="#B28A4A"
+                    stroke-width="2"
+                  />
+                  <line
+                    x1="52"
+                    y1="22"
+                    x2="52"
+                    y2="30"
+                    stroke="#C63C32"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                  <line
+                    x1="76"
+                    y1="22"
+                    x2="76"
+                    y2="30"
+                    stroke="#C63C32"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="54" cy="58" r="3" fill="#B28A4A" />
+                  <circle cx="64" cy="58" r="3" fill="#C63C32" />
+                  <circle cx="74" cy="58" r="3" fill="#B28A4A" />
+                  <path
+                    d="M125 110 L170 48 Q185 32 200 48 L240 110 Z"
+                    fill="#65745A"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M170 48 Q185 32 200 48 L195 58 Q185 52 175 58 Z"
+                    fill="#FFFDF8"
+                  />
+                  <path
+                    d="M90 110 Q120 75 160 90"
+                    stroke="#B28A4A"
+                    stroke-width="1.5"
+                    fill="none"
+                  />
+                  <circle
+                    cx="160"
+                    cy="90"
+                    r="3.5"
+                    fill="#C63C32"
+                    opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Hora</th>
+                      <th>Mascota</th>
+                      <th>Servicio</th>
+                      <th>Veterinario</th>
+                      <th>Estado</th>
+                      <th style="text-align: right; min-width: 105px;">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="citas-table-tbody">
+                    <tr>
+                      <td
+                        colspan="7"
+                        style="
+                          text-align: center;
+                          padding: 20px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Cargando citas...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ SECCIÓN 4: AGENDAR HORA (Formulario Integrado) ═══ -->
+          <section id="seccion-agendar" class="panel-section">
+            <div class="client-module-header">
+              <div class="client-module-title-area">
+                <div class="client-header-kicker">
+                  <span class="client-hanko-seal">受付</span>
+                  <span class="client-kicker-text">PET LAND ／ 受付</span>
+                </div>
+                <h2 class="client-header-title">Agendar nueva cita médica</h2>
+                <div class="client-header-divider-vermilion"></div>
+                <p class="client-header-subtitle">
+                  Selecciona el paciente, motivo y fecha de tu preferencia para
+                  la atención
+                </p>
+              </div>
+              <div class="client-header-art-wrap" aria-hidden="true">
+                <svg
+                  class="client-header-art-svg"
+                  viewBox="0 0 240 110"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="180"
+                    cy="40"
+                    r="22"
+                    fill="#C63C32"
+                    opacity="0.35"
+                  />
+                  <circle
+                    cx="55"
+                    cy="55"
+                    r="24"
+                    stroke="#B28A4A"
+                    stroke-width="2"
+                    fill="none"
+                  />
+                  <line
+                    x1="55"
+                    y1="55"
+                    x2="55"
+                    y2="40"
+                    stroke="#C63C32"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <line
+                    x1="55"
+                    y1="55"
+                    x2="68"
+                    y2="55"
+                    stroke="#B28A4A"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <circle cx="55" cy="55" r="3" fill="#1D1D1B" />
+                  <path
+                    d="M120 110 L165 48 Q180 32 195 48 L240 110 Z"
+                    fill="#65745A"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M165 48 Q180 32 195 48 L190 58 Q180 52 170 58 Z"
+                    fill="#FFFDF8"
+                  />
+                  <path
+                    d="M85 110 Q115 75 155 90"
+                    stroke="#B28A4A"
+                    stroke-width="1.5"
+                    fill="none"
+                  />
+                  <circle
+                    cx="155"
+                    cy="90"
+                    r="4"
+                    fill="#C63C32"
+                    opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div
+                id="agendar-alert-box"
+                style="
+                  display: none;
+                  margin-bottom: 16px;
+                  padding: 12px 16px;
+                  border-radius: 4px;
+                "
+              ></div>
+              <form
+                id="form-solicitar-cita"
+                onsubmit="solicitarCitaCliente(event)"
+              >
+                <div class="client-form-grid">
+                  <!-- FILA 1: MASCOTA | SERVICIO -->
+                  <div class="form-group">
+                    <label for="booking-mascota">Selecciona tu mascota *</label>
+                    <select id="booking-mascota" class="form-control" required>
+                      <option value="">Cargando tus mascotas...</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="booking-servicio">Servicio veterinario *</label>
+                    <select id="booking-servicio" class="form-control" required>
+                      <option value="">
+                        Cargando servicios disponibles...
+                      </option>
+                    </select>
+                  </div>
+
+                  <!-- FILA 2: FECHA | HORA -->
+                  <div class="form-group">
+                    <label for="booking-fecha">Fecha preferente *</label>
+                    <input
+                      type="text"
+                      id="booking-fecha"
+                      class="form-control petland-date-input"
+                      placeholder="AAAA-MM-DD"
+                      autocomplete="off"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="booking-hora">Hora preferente *</label>
+                    <select
+                      id="booking-hora"
+                      class="form-control"
+                      required
+                      disabled
+                    >
+                      <option value="">Selecciona fecha y servicio...</option>
+                    </select>
+                    <small
+                      id="booking-hora-hint"
+                      style="font-size: 0.78rem; display: block; margin-top: 4px; color: var(--color-muted);"
+                    ></small>
+                  </div>
+
+                  <!-- FILA 3: PROFESIONAL | MOTIVO -->
+                  <div class="form-group">
+                    <label for="booking-profesional"
+                      >Profesional de preferencia</label
+                    >
+                    <select id="booking-profesional" class="form-control">
+                      <option value="">Cualquier profesional disponible</option>
+                    </select>
+                    <div id="booking-prof-preview" class="booking-prof-badge" style="display:none; margin-top: 8px;"></div>
+                    <small
+                      id="booking-profesional-hint"
+                      style="font-size: 0.78rem; display: block; margin-top: 4px; color: var(--color-muted);"
+                    ></small>
+                  </div>
+                  <div class="form-group">
+                    <label for="booking-motivo">Motivo de la consulta *</label>
+                    <input
+                      type="text"
+                      id="booking-motivo"
+                      class="form-control"
+                      placeholder="Ej: Control de rutina, decaimiento, tos o vacunación"
+                      required
+                    />
+                  </div>
+
+                  <!-- FILA 4: OBSERVACIONES (ANCHO COMPLETO) -->
+                  <div class="form-group full-width">
+                    <label for="booking-obs">Observaciones adicionales</label>
+                    <textarea
+                      id="booking-obs"
+                      class="form-control"
+                      rows="3"
+                      placeholder="Indica detalles relevantes sobre los síntomas o antecedentes..."
+                    ></textarea>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button
+                    type="submit"
+                    id="btn-submit-cita"
+                    class="btn btn-primary"
+                  >
+                    Solicitar hora
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    onclick="cambiarSeccionCliente('seccion-inicio', event)"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- ═══ SECCIÓN 5: HISTORIAL CLÍNICO ═══ -->
+          <section id="seccion-historial" class="panel-section">
+            <div class="client-module-header">
+              <div class="client-module-title-area">
+                <div class="client-header-kicker">
+                  <span class="client-hanko-seal">診療</span>
+                  <span class="client-kicker-text">PET LAND ／ 診療</span>
+                </div>
+                <h2 class="client-header-title">
+                  Historial de atenciones médicas
+                </h2>
+                <div class="client-header-divider-vermilion"></div>
+                <p class="client-header-subtitle">
+                  Registro cronológico de consultas, diagnósticos y tratamientos
+                  veterinarios
+                </p>
+              </div>
+              <div class="client-module-controls">
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm"
+                  onclick="generarPDFHistorialMascota(0)"
+                  title="Descargar Ficha e Historial Médico en PDF"
+                  style="display: inline-flex; align-items: center; gap: 6px;"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Descargar Historial PDF
+                </button>
+              </div>
+              <div class="client-header-art-wrap" aria-hidden="true">
+                <svg
+                  class="client-header-art-svg"
+                  viewBox="0 0 240 110"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="180"
+                    cy="40"
+                    r="22"
+                    fill="#C63C32"
+                    opacity="0.35"
+                  />
+                  <path
+                    d="M30 65 L48 65 L54 45 L62 85 L70 55 L76 65 L95 65"
+                    stroke="#B28A4A"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    fill="none"
+                  />
+                  <path
+                    d="M120 110 L165 48 Q180 32 195 48 L240 110 Z"
+                    fill="#65745A"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M165 48 Q180 32 195 48 L190 58 Q180 52 170 58 Z"
+                    fill="#FFFDF8"
+                  />
+                  <path
+                    d="M95 110 Q125 75 165 90"
+                    stroke="#B28A4A"
+                    stroke-width="1.5"
+                    fill="none"
+                  />
+                  <circle
+                    cx="165"
+                    cy="90"
+                    r="4"
+                    fill="#C63C32"
+                    opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Mascota</th>
+                      <th>Motivo</th>
+                      <th>Profesional</th>
+                      <th>Tratamiento / Indicaciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historial-table-tbody">
+                    <tr>
+                      <td
+                        colspan="5"
+                        style="
+                          text-align: center;
+                          padding: 20px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Cargando historial médico...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ═══ SECCIÓN 6: MI PERFIL & AJUSTES ═══ -->
+          <section id="seccion-perfil" class="panel-section">
+            <!-- Cabecera Editorial Principal del Módulo -->
+            <div class="client-module-header">
+              <div class="client-module-title-area">
+                <div class="client-header-kicker">
+                  <span class="client-hanko-seal">自身</span>
+                  <span class="client-kicker-text">PET LAND ／ 自身</span>
+                </div>
+                <h2 class="client-header-title">Mi perfil & Ajustes</h2>
+                <div class="client-header-divider-vermilion"></div>
+                <p class="client-header-subtitle">
+                  Administra tus datos personales y la configuración de
+                  seguridad de tu cuenta
+                </p>
+              </div>
+              <div class="client-header-art-wrap" aria-hidden="true">
+                <svg
+                  class="client-header-art-svg"
+                  viewBox="0 0 240 110"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="180"
+                    cy="40"
+                    r="22"
+                    fill="#C63C32"
+                    opacity="0.35"
+                  />
+                  <circle
+                    cx="55"
+                    cy="45"
+                    r="14"
+                    stroke="#B28A4A"
+                    stroke-width="2"
+                    fill="none"
+                  />
+                  <path
+                    d="M35 85 C35 70 45 65 55 65 C65 65 75 70 75 85"
+                    stroke="#B28A4A"
+                    stroke-width="2"
+                    fill="none"
+                  />
+                  <path
+                    d="M120 110 L165 48 Q180 32 195 48 L240 110 Z"
+                    fill="#65745A"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M165 48 Q180 32 195 48 L190 58 Q180 52 170 58 Z"
+                    fill="#FFFDF8"
+                  />
+                  <path
+                    d="M80 110 Q115 75 155 90"
+                    stroke="#B28A4A"
+                    stroke-width="1.5"
+                    fill="none"
+                  />
+                  <circle
+                    cx="155"
+                    cy="90"
+                    r="4"
+                    fill="#C63C32"
+                    opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Tarjeta de Resumen y Avatar del Tutor -->
+            <div
+              class="panel-card"
+              style="margin-bottom: 24px; padding: 22px 24px"
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 20px;
+                  flex-wrap: wrap;
+                "
+              >
+                <div style="display: flex; align-items: center; gap: 16px">
+                  <div
+                    class="perfil-avatar-badge"
+                    id="perfil-card-avatar"
+                    style="
+                      width: 56px;
+                      height: 56px;
+                      border-radius: 50%;
+                      background: var(--color-vermilion);
+                      color: #ffffff;
+                      font-family: var(--font-serif);
+                      font-size: 1.35rem;
+                      font-weight: 700;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      box-shadow: 0 4px 12px rgba(198, 60, 50, 0.25);
+                      flex-shrink: 0;
+                    "
+                  >
+                    MG
+                  </div>
+                  <div>
+                    <h3
+                      id="perfil-card-nombre"
+                      style="
+                        font-family: var(--font-serif);
+                        font-size: 1.25rem;
+                        font-weight: 700;
+                        color: var(--color-sumi);
+                        margin: 0 0 3px 0;
+                      "
+                    >
+                      Cargando...
+                    </h3>
+                    <p
+                      id="perfil-card-email"
+                      style="
+                        font-size: 0.84rem;
+                        color: var(--color-muted);
+                        margin: 0 0 6px 0;
+                      "
+                    >
+                      ...
+                    </p>
+                    <div
+                      style="
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        flex-wrap: wrap;
+                      "
+                    >
+                      <span
+                        class="pet-tag"
+                        style="
+                          background: #faf7f0;
+                          border-color: var(--color-suna-light);
+                        "
+                        >Tutor(a)</span
+                      >
+                      <span
+                        style="font-size: 0.76rem; color: var(--color-muted)"
+                        >RUT:
+                        <strong
+                          id="perfil-card-rut"
+                          style="color: var(--color-sumi)"
+                          >—</strong
+                        ></span
+                      >
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style="
+                    display: flex;
+                    flex-direction: column;
+                    align-items: flex-end;
+                    gap: 6px;
+                  "
+                >
+                  <span
+                    style="
+                      font-size: 0.76rem;
+                      color: var(--color-muted);
+                      text-transform: uppercase;
+                      font-weight: 700;
+                      letter-spacing: 0.05em;
+                    "
+                    >Estado de cuenta</span
+                  >
+                  <span
+                    class="badge badge-confirmed"
+                    id="perfil-card-estado"
+                    style="font-size: 0.76rem; padding: 4px 10px"
+                    >ACTIVA</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- 1. Formulario: Información Personal -->
+            <div class="panel-card" style="margin-bottom: 24px">
+              <div class="panel-card-header">
+                <div>
+                  <h2>Información personal</h2>
+                  <p class="panel-subtitle">
+                    Datos de contacto y residencia del tutor
+                  </p>
+                </div>
+              </div>
+              <div
+                id="perfil-alert-box"
+                style="
+                  display: none;
+                  margin-bottom: 16px;
+                  padding: 12px 16px;
+                  border-radius: var(--radius-sm);
+                  font-size: 0.88rem;
+                  font-weight: 600;
+                "
+              ></div>
+              <form
+                id="form-perfil-cliente"
+                onsubmit="guardarPerfilCliente(event)"
+              >
+                <div class="client-form-grid">
+                  <div class="form-group">
+                    <label for="perfil-nombre">Nombre *</label>
+                    <input
+                      type="text"
+                      id="perfil-nombre"
+                      class="form-control"
+                      placeholder="Tu nombre"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="perfil-apellido">Apellido *</label>
+                    <input
+                      type="text"
+                      id="perfil-apellido"
+                      class="form-control"
+                      placeholder="Tu apellido"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="perfil-rut">RUT</label>
+                    <input
+                      type="text"
+                      id="perfil-rut"
+                      class="form-control"
+                      placeholder="RUT"
+                      readonly
+                      style="
+                        background: #faf7f0;
+                        cursor: not-allowed;
+                        opacity: 0.85;
+                      "
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="perfil-email">Correo electrónico</label>
+                    <input
+                      type="email"
+                      id="perfil-email"
+                      class="form-control"
+                      placeholder="correo@ejemplo.com"
+                      readonly
+                      style="
+                        background: #faf7f0;
+                        cursor: not-allowed;
+                        opacity: 0.85;
+                      "
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="perfil-telefono">Teléfono de contacto</label>
+                    <input
+                      type="tel"
+                      id="perfil-telefono"
+                      class="form-control"
+                      placeholder="+56 9 1234 5678"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="perfil-direccion">Dirección particular</label>
+                    <input
+                      type="text"
+                      id="perfil-direccion"
+                      class="form-control"
+                      placeholder="Calle, número de casa o depto"
+                    />
+                  </div>
+                  <div class="form-group full-width">
+                    <label for="perfil-comuna">Comuna</label>
+                    <input
+                      type="text"
+                      id="perfil-comuna"
+                      class="form-control"
+                      placeholder="Comuna (ej: Puente Alto, La Florida)"
+                    />
+                  </div>
+                </div>
+                <div
+                  class="form-actions"
+                  style="margin-top: 20px; display: flex; gap: 12px"
+                >
+                  <button
+                    type="submit"
+                    id="btn-submit-perfil"
+                    class="btn btn-primary"
+                  >
+                    GUARDAR CAMBIOS
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    onclick="cargarPerfilCliente()"
+                  >
+                    CANCELAR
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- 2. Formulario: Seguridad de la Cuenta -->
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <div>
+                  <h2>Seguridad de la cuenta</h2>
+                  <p class="panel-subtitle">
+                    Modifica tu contraseña de acceso de manera segura
+                  </p>
+                </div>
+              </div>
+              <div
+                id="password-alert-box"
+                style="
+                  display: none;
+                  margin-bottom: 16px;
+                  padding: 12px 16px;
+                  border-radius: var(--radius-sm);
+                  font-size: 0.88rem;
+                  font-weight: 600;
+                "
+              ></div>
+              <form
+                id="form-password-cliente"
+                onsubmit="cambiarPasswordCliente(event)"
+              >
+                <div class="client-form-grid">
+                  <div class="form-group full-width">
+                    <label for="pass-actual">Contraseña actual *</label>
+                    <div
+                      class="input-password-wrapper"
+                      style="position: relative"
+                    >
+                      <input
+                        type="password"
+                        id="pass-actual"
+                        class="form-control"
+                        placeholder="Ingresa tu contraseña actual"
+                        required
+                      />
+                      <button
+                        type="button"
+                        class="btn-toggle-pass"
+                        onclick="togglePassVisibility('pass-actual', this)"
+                        style="
+                          position: absolute;
+                          right: 10px;
+                          top: 50%;
+                          transform: translateY(-50%);
+                          background: none;
+                          border: none;
+                          cursor: pointer;
+                          color: var(--color-muted);
+                          padding: 4px;
+                        "
+                        aria-label="Mostrar/Ocultar contraseña"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path
+                            d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                          />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="pass-nueva">Nueva contraseña *</label>
+                    <div
+                      class="input-password-wrapper"
+                      style="position: relative"
+                    >
+                      <input
+                        type="password"
+                        id="pass-nueva"
+                        class="form-control"
+                        placeholder="Mín. 8 caracteres (mayús, minús, núm, símb)"
+                        minlength="8"
+                        maxlength="128"
+                        required
+                      />
+                      <button
+                        type="button"
+                        class="btn-toggle-pass"
+                        onclick="togglePassVisibility('pass-nueva', this)"
+                        style="
+                          position: absolute;
+                          right: 10px;
+                          top: 50%;
+                          transform: translateY(-50%);
+                          background: none;
+                          border: none;
+                          cursor: pointer;
+                          color: var(--color-muted);
+                          padding: 4px;
+                        "
+                        aria-label="Mostrar/Ocultar contraseña"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path
+                            d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                          />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="pass-confirmar"
+                      >Confirmar nueva contraseña *</label
+                    >
+                    <div
+                      class="input-password-wrapper"
+                      style="position: relative"
+                    >
+                      <input
+                        type="password"
+                        id="pass-confirmar"
+                        class="form-control"
+                        placeholder="Repite la nueva contraseña"
+                        minlength="8"
+                        maxlength="128"
+                        required
+                      />
+                      <button
+                        type="button"
+                        class="btn-toggle-pass"
+                        onclick="togglePassVisibility('pass-confirmar', this)"
+                        style="
+                          position: absolute;
+                          right: 10px;
+                          top: 50%;
+                          transform: translateY(-50%);
+                          background: none;
+                          border: none;
+                          cursor: pointer;
+                          color: var(--color-muted);
+                          padding: 4px;
+                        "
+                        aria-label="Mostrar/Ocultar contraseña"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="16"
+                          height="16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path
+                            d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                          />
+                          <circle cx="12" cy="12" r="3" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-actions" style="margin-top: 20px">
+                  <button
+                    type="submit"
+                    id="btn-submit-password"
+                    class="btn btn-primary"
+                  >
+                    CAMBIAR CONTRASEÑA
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- ═══ SECCIÓN: VACUNAS & TRATAMIENTOS (FICHA CLÍNICA) ═══ -->
+          <section id="seccion-ficha-mascota" class="panel-section">
+            <!-- Cabecera Editorial Principal del Módulo -->
+            <div class="client-module-header">
+              <div class="client-module-title-area">
+                <div class="client-header-kicker">
+                  <span class="client-hanko-seal">診療録</span>
+                  <span class="client-kicker-text">PET LAND ／ 診療録</span>
+                </div>
+                <h2 class="client-header-title">Ficha Médica del Paciente</h2>
+                <div class="client-header-divider-vermilion"></div>
+                <p class="client-header-subtitle">
+                  Consulta el expediente clínico, vacunas, tratamientos y antecedentes de tu mascota
+                </p>
+              </div>
+              <div class="client-module-controls">
+                <div
+                  class="ficha-pet-selector-wrap"
+                  style="display: flex; align-items: center; gap: 8px"
+                >
+                  <label
+                    for="ficha-pet-selector"
+                    style="
+                      font-size: 0.78rem;
+                      font-weight: 700;
+                      color: var(--color-muted);
+                      text-transform: uppercase;
+                      letter-spacing: 0.05em;
+                      white-space: nowrap;
+                    "
+                  >
+                    Mascota:
+                  </label>
+                  <select
+                    id="ficha-pet-selector"
+                    class="form-control"
+                    style="
+                      width: auto;
+                      min-width: 220px;
+                      height: 38px;
+                      padding: 0 12px;
+                      font-size: 0.86rem;
+                      font-weight: 600;
+                    "
+                    onchange="cambiarMascotaFicha(this.value)"
+                  >
+                    <option value="">Cargando mascotas...</option>
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm"
+                  onclick="generarPDFHistorialMascota(idMascotaFichaActual)"
+                  title="Descargar Ficha Médica e Historial en PDF"
+                  style="display: inline-flex; align-items: center; gap: 6px;"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Exportar PDF
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm"
+                  onclick="abrirModalEditarMascota(idMascotaFichaActual, event)"
+                  title="Editar datos de la mascota"
+                  style="display: inline-flex; align-items: center; gap: 6px;"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="15"
+                    height="15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                  </svg>
+                  Editar mascota
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  onclick="abrirModalAgendarCitaCliente(event)"
+                >
+                  + Agendar cita
+                </button>
+              </div>
+              <div class="client-header-art-wrap" aria-hidden="true">
+                <svg
+                  class="client-header-art-svg"
+                  viewBox="0 0 240 110"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="180"
+                    cy="40"
+                    r="22"
+                    fill="#C63C32"
+                    opacity="0.35"
+                  />
+                  <path
+                    d="M40 70 Q60 30 90 60 Q70 85 40 70 Z"
+                    stroke="#B28A4A"
+                    stroke-width="1.8"
+                    fill="none"
+                  />
+                  <line
+                    x1="40"
+                    y1="70"
+                    x2="65"
+                    y2="45"
+                    stroke="#B28A4A"
+                    stroke-width="1.2"
+                  />
+                  <line
+                    x1="40"
+                    y1="70"
+                    x2="75"
+                    y2="52"
+                    stroke="#B28A4A"
+                    stroke-width="1.2"
+                  />
+                  <line
+                    x1="40"
+                    y1="70"
+                    x2="82"
+                    y2="60"
+                    stroke="#B28A4A"
+                    stroke-width="1.2"
+                  />
+                  <path
+                    d="M120 110 L165 48 Q180 32 195 48 L240 110 Z"
+                    fill="#65745A"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M165 48 Q180 32 195 48 L190 58 Q180 52 170 58 Z"
+                    fill="#FFFDF8"
+                  />
+                  <path
+                    d="M90 110 Q120 75 160 90"
+                    stroke="#B28A4A"
+                    stroke-width="1.5"
+                    fill="none"
+                  />
+                  <circle
+                    cx="160"
+                    cy="90"
+                    r="4"
+                    fill="#C63C32"
+                    opacity="0.55"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Banner de Resumen de Mascota Seleccionada -->
+            <div class="pet-profile-banner" style="margin-bottom: 24px">
+              <div
+                class="pet-profile-img"
+                id="ficha-pet-icon"
+                aria-hidden="true"
+              >
+                <img
+                  src="assets/images/mascotas/beagle.jpg"
+                  alt="Toby"
+                  class="pet-photo-img"
+                  onerror="this.onerror=null; this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
+                />
+                <div class="pet-photo-fallback" style="display:none; width:100%; height:100%; align-items:center; justify-content:center;">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"
+                    />
+                    <path
+                      d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <div style="flex: 1; min-width: 0">
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                  "
+                >
+                  <h1
+                    id="ficha-pet-nombre"
+                    style="
+                      font-family: var(--font-serif);
+                      font-size: 1.35rem;
+                      font-weight: 700;
+                      color: var(--color-sumi);
+                      margin: 0;
+                    "
+                  >
+                    Cargando paciente...
+                  </h1>
+                  <span class="badge badge-confirmed" id="ficha-pet-estado"
+                    >Activo</span
+                  >
+                </div>
+                <p
+                  id="ficha-pet-tutor-info"
+                  style="
+                    font-size: 0.82rem;
+                    color: var(--color-muted);
+                    margin: 4px 0 8px;
+                  "
+                >
+                  Tutor: — · Paciente #—
+                </p>
+                <div class="pet-tags" id="ficha-pet-tags">
+                  <span class="pet-tag">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grilla de Especificaciones Rápidas -->
+            <div class="specs-grid" style="margin-bottom: 24px">
+              <div class="spec-item">
+                <label>Especie</label><strong id="ficha-spec-especie">—</strong>
+              </div>
+              <div class="spec-item">
+                <label>Raza</label><strong id="ficha-spec-raza">—</strong>
+              </div>
+              <div class="spec-item">
+                <label>Edad</label><strong id="ficha-spec-edad">—</strong>
+              </div>
+              <div class="spec-item">
+                <label>Peso</label><strong id="ficha-spec-peso">—</strong>
+              </div>
+              <div class="spec-item">
+                <label>Sexo</label><strong id="ficha-spec-sexo">—</strong>
+              </div>
+              <div class="spec-item">
+                <label>Última atención</label
+                ><strong id="ficha-spec-ultima-consulta">—</strong>
+              </div>
+            </div>
+
+            <!-- 1. Vacunación y Desparasitación -->
+            <div class="panel-card" id="card-ficha-vacunas" style="margin-bottom: 24px">
+              <div class="panel-card-header">
+                <div>
+                  <h2>Vacunación y desparasitación</h2>
+                  <p class="panel-subtitle">
+                    Inmunizaciones aplicadas, lote y fechas de próximo refuerzo
+                  </p>
+                </div>
+              </div>
+              <div id="ficha-vacunas-container">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Fecha</th>
+                        <th>Vacuna</th>
+                        <th>Lote</th>
+                        <th>Próximo refuerzo</th>
+                        <th>Profesional</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ficha-vacunas-tbody">
+                      <tr>
+                        <td
+                          colspan="5"
+                          style="
+                            text-align: center;
+                            padding: 20px;
+                            color: var(--color-muted);
+                          "
+                        >
+                          Cargando registros de vacunación...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Tratamientos Activos -->
+            <div class="panel-card" style="margin-bottom: 24px">
+              <div class="panel-card-header">
+                <div>
+                  <h2>Tratamientos activos</h2>
+                  <p class="panel-subtitle">
+                    Prescripciones farmacológicas e indicaciones médicas
+                    vigentes
+                  </p>
+                </div>
+              </div>
+              <div id="ficha-tratamientos-container">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Fecha de inicio</th>
+                        <th>Tratamiento</th>
+                        <th>Descripción</th>
+                        <th>Término</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ficha-tratamientos-tbody">
+                      <tr>
+                        <td
+                          colspan="5"
+                          style="
+                            text-align: center;
+                            padding: 20px;
+                            color: var(--color-muted);
+                          "
+                        >
+                          Cargando tratamientos...
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Documentos de la Mascota (RF-9) -->
+            <div class="panel-card" id="card-documentos-mascota">
+              <div
+                class="panel-card-header"
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  flex-wrap: wrap;
+                  gap: 12px;
+                "
+              >
+                <div>
+                  <h2>Documentos de la mascota</h2>
+                  <p class="panel-subtitle">
+                    Guarda aquí exámenes, radiografías, certificados y otros
+                    antecedentes médicos de tu mascota.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="btn-abrir-subir-doc"
+                  class="btn btn-primary btn-sm"
+                  onclick="abrirModalSubirDocumento(event)"
+                  aria-haspopup="dialog"
+                >
+                  + Subir documento
+                </button>
+              </div>
+
+              <!-- Contenedor Reactivo de Documentos -->
+              <div id="ficha-documentos-container">
+                <p
+                  style="
+                    color: var(--color-muted);
+                    padding: 16px;
+                    text-align: center;
+                  "
+                >
+                  Cargando documentos de la mascota...
+                </p>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL ACCESIBLE: SUBIR DOCUMENTO O IMAGEN (RF-9) ═══ -->
+    <div
+      id="modal-subir-documento"
+      class="client-modal-backdrop"
+      style="display: none"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-subir-doc-title"
+      onclick="handleBackdropClickDoc(event)"
+    >
+      <div class="client-modal-card" role="document">
+        <!-- Cabecera del Modal -->
+        <div class="client-modal-header">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span
+              class="client-hanko-seal"
+              style="font-size: 0.72rem; padding: 2px 7px"
+              >書類</span
+            >
+            <div>
+              <h3 id="modal-subir-doc-title" class="client-modal-title">
+                Subir documento o imagen
+              </h3>
+              <p class="client-modal-subtitle" id="modal-subir-doc-paciente">
+                Asocia este documento a los antecedentes médicos de tu mascota.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="client-modal-close-btn"
+            onclick="cerrarModalSubirDocumento(event)"
+            aria-label="Cerrar ventana modal"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Alerta de Feedback dentro del Modal -->
+        <div
+          id="modal-doc-alert-box"
+          style="
+            display: none;
+            margin: 14px 20px 0;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 500;
+          "
+        ></div>
+
+        <!-- Formulario de Subida -->
+        <form
+          id="form-subir-documento-mascota"
+          onsubmit="subirDocumentoMascota(event)"
+          novalidate
+        >
+          <input
+            type="hidden"
+            id="modal-doc-id-mascota"
+            name="id_mascota"
+            value=""
+          />
+
+          <div class="client-modal-body">
+            <!-- Zona de Carga de Archivo (Drop Zone) -->
+            <div class="form-group" style="margin-bottom: 18px">
+              <label
+                for="modal-doc-archivo-input"
+                style="
+                  font-size: 0.85rem;
+                  font-weight: 600;
+                  color: var(--color-sumi);
+                  margin-bottom: 6px;
+                  display: block;
+                "
+              >
+                Seleccionar archivo o imagen *
+              </label>
+              <div
+                id="modal-doc-drop-zone"
+                class="doc-upload-dropzone"
+                onclick="
+                  document.getElementById('modal-doc-archivo-input').click()
+                "
+                ondragover="handleDragOverDoc(event)"
+                ondragleave="handleDragLeaveDoc(event)"
+                ondrop="handleDropDoc(event)"
+                tabindex="0"
+                role="button"
+                aria-label="Haz clic o arrastra un archivo aquí para seleccionarlo"
+                onkeydown="
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    document.getElementById('modal-doc-archivo-input').click();
+                  }
+                "
+              >
+                <div class="doc-dropzone-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="32"
+                    height="32"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <div class="doc-dropzone-text">
+                  <p class="doc-dropzone-main" id="modal-doc-selected-filename">
+                    Haz clic para buscar o arrastra tu archivo aquí
+                  </p>
+                  <p class="doc-dropzone-hint">
+                    Formatos: PDF, JPG, JPEG, PNG, WEBP · Máximo 5 MB
+                  </p>
+                </div>
+              </div>
+              <input
+                type="file"
+                id="modal-doc-archivo-input"
+                name="archivo"
+                accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                style="display: none"
+                onchange="handleFileSelectDoc(this)"
+                required
+              />
+            </div>
+
+            <!-- Descripción / Nombre del Antecedente -->
+            <div class="form-group">
+              <label
+                for="modal-doc-descripcion"
+                style="
+                  font-size: 0.85rem;
+                  font-weight: 600;
+                  color: var(--color-sumi);
+                  margin-bottom: 6px;
+                  display: block;
+                "
+              >
+                Descripción o tipo de documento
+              </label>
+              <input
+                type="text"
+                id="modal-doc-descripcion"
+                name="descripcion"
+                class="form-control"
+                placeholder="Ej.: Examen de laboratorio, certificado de vacuna o radiografía..."
+                maxlength="200"
+                style="
+                  width: 100%;
+                  height: 42px;
+                  border-radius: var(--radius-sm);
+                  border: 1.5px solid var(--color-suna);
+                  padding: 0 12px;
+                  font-size: 0.9rem;
+                "
+              />
+            </div>
+          </div>
+
+          <!-- Acciones del Modal -->
+          <div class="client-modal-footer">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              onclick="cerrarModalSubirDocumento(event)"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              id="btn-modal-submit-doc"
+              class="btn btn-primary"
+            >
+              Subir documento
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal "Mi Perfil" Universal -->
+    <div
+      class="modal-perfil-backdrop"
+      id="modal-mi-perfil-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+    >
+      <div class="modal-perfil-box">
+        <div class="modal-perfil-header">
+          <div class="modal-perfil-header-title">
+            <span class="modal-perfil-kicker">CUENTA ／ PERFIL DEL TUTOR</span>
+            <h3>Mi Perfil</h3>
+          </div>
+          <button
+            type="button"
+            class="modal-perfil-close-btn"
+            id="modal-mi-perfil-close"
+            aria-label="Cerrar modal"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-perfil-body">
+          <div class="modal-perfil-avatar-wrap">
+            <div class="modal-perfil-avatar" id="modal-perfil-avatar">MG</div>
+            <div class="modal-perfil-user-badge">
+              <span class="modal-perfil-name" id="modal-perfil-nombre"
+                >Cargando...</span
+              >
+              <span class="modal-perfil-role-tag" id="modal-perfil-rol"
+                >Tutor de Mascotas</span
+              >
+            </div>
+          </div>
+
+          <div class="modal-perfil-info-grid">
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Nombre Completo</label>
+              <div class="modal-perfil-value" id="modal-perfil-nombre-full">
+                —
+              </div>
+            </div>
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Correo Electrónico</label>
+              <div class="modal-perfil-value" id="modal-perfil-email">—</div>
+            </div>
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Rol del Usuario</label>
+              <div class="modal-perfil-value" id="modal-perfil-rol-desc">
+                Tutor de Mascotas
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-perfil-footer">
+          <button
+            type="button"
+            class="btn btn-outline"
+            id="modal-mi-perfil-btn-cerrar"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MODAL ACCESIBLE: AGENDAR NUEVA CITA MÉDICA (CLIENTE) ═══ -->
+    <div
+      id="modal-agendar-cita-cliente"
+      class="client-modal-backdrop"
+      style="display: none"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-agendar-title"
+      onclick="handleBackdropClickAgendar(event)"
+    >
+      <div class="client-modal-card client-modal-lg" role="document">
+        <!-- Cabecera del Modal -->
+        <div class="client-modal-header">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="client-hanko-seal">受付</span>
+            <div>
+              <span class="client-modal-kicker">NUEVA RESERVA ／ PET LAND</span>
+              <h3 id="modal-agendar-title" class="client-modal-title">
+                Agendar Nueva Cita Médica
+              </h3>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="client-modal-close-btn"
+            onclick="cerrarModalAgendarCitaCliente(event)"
+            aria-label="Cerrar ventana modal"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Alerta de Feedback dentro del Modal -->
+        <div
+          id="modal-agendar-alert-box"
+          style="
+            display: none;
+            margin: 14px 20px 0;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 500;
+          "
+        ></div>
+
+        <!-- Formulario Modal -->
+        <form
+          id="form-modal-solicitar-cita"
+          onsubmit="solicitarCitaModalCliente(event)"
+        >
+          <div class="client-modal-body">
+            <div class="client-form-grid-modal">
+              <!-- FILA 1: MASCOTA | SERVICIO -->
+              <div class="form-group">
+                <label for="modal-booking-mascota">Selecciona tu mascota <span style="color:var(--color-vermilion)">*</span></label>
+                <select id="modal-booking-mascota" class="form-control" required>
+                  <option value="">Cargando tus mascotas...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="modal-booking-servicio">Servicio veterinario <span style="color:var(--color-vermilion)">*</span></label>
+                <select id="modal-booking-servicio" class="form-control" required>
+                  <option value="">Cargando servicios disponibles...</option>
+                </select>
+              </div>
+
+              <!-- FILA 2: FECHA | HORA -->
+              <div class="form-group">
+                <label for="modal-booking-fecha">Fecha preferente <span style="color:var(--color-vermilion)">*</span></label>
+                <input
+                  type="text"
+                  id="modal-booking-fecha"
+                  class="form-control petland-date-input"
+                  placeholder="AAAA-MM-DD"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="modal-booking-hora">Hora preferente <span style="color:var(--color-vermilion)">*</span></label>
+                <select
+                  id="modal-booking-hora"
+                  class="form-control"
+                  required
+                  disabled
+                >
+                  <option value="">Selecciona fecha y servicio...</option>
+                </select>
+                <small
+                  id="modal-booking-hora-hint"
+                  style="font-size: 0.78rem; display: block; margin-top: 4px; color: var(--color-muted);"
+                ></small>
+              </div>
+
+              <!-- FILA 3: PROFESIONAL | MOTIVO -->
+              <div class="form-group">
+                <label for="modal-booking-profesional">Profesional de preferencia</label>
+                <select id="modal-booking-profesional" class="form-control">
+                  <option value="">Cualquier profesional disponible</option>
+                </select>
+                <div id="modal-booking-prof-preview" class="booking-prof-badge" style="display:none; margin-top: 8px;"></div>
+                <small
+                  id="modal-booking-profesional-hint"
+                  style="font-size: 0.78rem; display: block; margin-top: 4px; color: var(--color-muted);"
+                ></small>
+              </div>
+              <div class="form-group">
+                <label for="modal-booking-motivo">Motivo de la atención <span style="color:var(--color-vermilion)">*</span></label>
+                <input
+                  type="text"
+                  id="modal-booking-motivo"
+                  class="form-control"
+                  placeholder="Ej: Control de vacunas, decaimiento o chequeo"
+                  required
+                />
+              </div>
+
+              <!-- FILA 4: OBSERVACIONES (ANCHO COMPLETO) -->
+              <div class="form-group full-width">
+                <label for="modal-booking-obs">Observaciones o síntomas previos</label>
+                <textarea
+                  id="modal-booking-obs"
+                  class="form-control"
+                  rows="3"
+                  placeholder="Describe si presenta alergias, conducta especial o síntomas recientes..."
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acciones del Modal -->
+          <div class="client-modal-footer">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              onclick="cerrarModalAgendarCitaCliente(event)"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              id="btn-modal-submit-cita"
+              class="btn btn-primary"
+            >
+              Confirmar Agendamiento
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Confirmación para Limpiar Notificaciones Leídas del Cliente -->
+    <div
+      id="modal-confirmar-limpiar-cliente"
+      class="client-modal-backdrop"
+      style="display: none"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-limpiar-notifs-title"
+      onclick="if (event.target === this) cerrarModalConfirmarLimpiarCliente(event)"
+    >
+      <div class="client-modal-card" style="max-width: 460px" role="document">
+        <div class="client-modal-header">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="client-hanko-seal">通知</span>
+            <div>
+              <span class="client-modal-kicker">NOTIFICACIONES ／ PET LAND</span>
+              <h3 id="modal-limpiar-notifs-title" class="client-modal-title">
+                Limpiar notificaciones leídas
+              </h3>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="client-modal-close-btn"
+            onclick="cerrarModalConfirmarLimpiarCliente(event)"
+            aria-label="Cerrar ventana modal"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="client-modal-body" style="padding: 22px 20px; text-align: center;">
+          <div style="font-size: 2.2rem; margin-bottom: 12px;" aria-hidden="true">🧹</div>
+          <h4 style="margin: 0 0 8px 0; color: var(--color-sumi); font-size: 1.05rem; font-weight: 700;">
+            ¿Deseas ocultar las notificaciones ya leídas de esta bandeja?
+          </h4>
+          <p style="margin: 0; color: var(--color-muted); font-size: 0.86rem; line-height: 1.5;">
+            Esta acción ocultará visualmente las notificaciones leídas y no modificará ningún registro de la base de datos.
+          </p>
+        </div>
+        <div class="client-modal-footer" style="justify-content: center; gap: 10px;">
+          <button
+            type="button"
+            class="btn btn-ghost"
+            onclick="cerrarModalConfirmarLimpiarCliente(event)"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="ejecutarLimpiarLeidasCliente(event)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" style="vertical-align:middle;margin-right:4px" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            Ocultar leídas
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Confirmación para Eliminar Documento del Cliente -->
+    <div
+      id="modal-confirmar-eliminar-documento"
+      class="client-modal-backdrop"
+      style="display: none"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-eliminar-doc-title"
+      onclick="if (event.target === this) cerrarModalEliminarDocumento(event)"
+    >
+      <div class="client-modal-card" style="max-width: 480px" role="document">
+        <div class="client-modal-header">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="client-hanko-seal" style="background: rgba(198, 60, 50, 0.1); color: var(--color-vermilion); border-color: rgba(198, 60, 50, 0.2);">削除</span>
+            <div>
+              <span class="client-modal-kicker">ANTECEDENTES MÉDICOS ／ PET LAND</span>
+              <h3 id="modal-eliminar-doc-title" class="client-modal-title">
+                Eliminar documento
+              </h3>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="client-modal-close-btn"
+            onclick="cerrarModalEliminarDocumento(event)"
+            aria-label="Cerrar ventana modal"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="client-modal-body" style="padding: 22px 24px;">
+          <div style="display: flex; align-items: flex-start; gap: 14px;">
+            <div style="width: 42px; height: 42px; border-radius: 50%; background: #FDF3F2; border: 1px solid #F5C6C3; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #C63C32;">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="10" y1="11" x2="10" y2="17"/>
+                <line x1="14" y1="11" x2="14" y2="17"/>
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="margin: 0 0 12px 0; color: var(--color-sumi); font-size: 0.94rem; font-weight: 500; line-height: 1.5;">
+                ¿Estás seguro de que deseas eliminar este documento de los antecedentes médicos de tu mascota?
+              </p>
+              <div style="background: var(--color-washi-light, #faf7f0); border: 1px solid var(--color-suna, #d8cdbb); border-radius: 6px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; word-break: break-word;">
+                <span style="font-size: 1.2rem; flex-shrink: 0;" aria-hidden="true">📄</span>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--color-muted); letter-spacing: 0.04em;">Documento</div>
+                  <div id="modal-eliminar-doc-nombre" style="font-size: 0.88rem; font-weight: 700; color: var(--color-sumi); word-wrap: break-word; word-break: break-all;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="client-modal-footer" style="justify-content: flex-end; gap: 10px; padding: 14px 24px; background: var(--color-washi-light, #faf7f0); border-top: 1px solid var(--color-suna, #d8cdbb);">
+          <button
+            type="button"
+            class="btn btn-ghost"
+            onclick="cerrarModalEliminarDocumento(event)"
+          >
+            CANCELAR
+          </button>
+          <button
+            type="button"
+            id="btn-confirmar-eliminar-doc"
+            class="btn btn-primary"
+            style="background: #C63C32; border-color: #C63C32; color: #FFFFFF;"
+            onclick="ejecutarEliminarDocumentoCliente(event)"
+          >
+            ELIMINAR
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Confirmación para Cancelar Cita del Cliente (Fase 5.17.11.4 / H-08) -->
+    <div
+      id="modal-confirmar-cancelar-cita"
+      class="client-modal-backdrop"
+      style="display: none"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-cancelar-cita-title"
+      onclick="if (event.target === this) cerrarModalCancelarCita(event)"
+    >
+      <div class="client-modal-card" style="max-width: 520px" role="document">
+        <div class="client-modal-header">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="client-hanko-seal" style="background: rgba(198, 60, 50, 0.1); color: var(--color-vermilion); border-color: rgba(198, 60, 50, 0.2);">取消</span>
+            <div>
+              <span class="client-modal-kicker">GESTIÓN DE CITAS ／ PET LAND</span>
+              <h3 id="modal-cancelar-cita-title" class="client-modal-title">
+                Cancelar cita veterinaria
+              </h3>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="client-modal-close-btn"
+            onclick="cerrarModalCancelarCita(event)"
+            aria-label="Cerrar ventana modal"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="client-modal-body" style="padding: 22px 24px;">
+          <!-- Caja de Alerta Dinámica -->
+          <div id="modal-cancelar-cita-alert" class="alert-box alert-error" style="display: none; margin-bottom: 16px;"></div>
+
+          <div style="display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px;">
+            <div style="width: 42px; height: 42px; border-radius: 50%; background: #FDF3F2; border: 1px solid #F5C6C3; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #C63C32;">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+            </div>
+            <div style="flex: 1; min-width: 0;">
+              <p style="margin: 0 0 8px 0; color: var(--color-sumi); font-size: 0.94rem; font-weight: 600; line-height: 1.4;">
+                ¿Estás seguro de que deseas cancelar esta cita?
+              </p>
+              <p style="margin: 0; color: var(--color-muted); font-size: 0.85rem; line-height: 1.4;">
+                El cupo quedará liberado de inmediato para otros tutores. Esta acción no se puede deshacer.
+              </p>
+            </div>
+          </div>
+
+          <!-- Resumen de la Cita -->
+          <div style="background: var(--color-washi-light, #faf7f0); border: 1px solid var(--color-suna, #d8cdbb); border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--color-muted); letter-spacing: 0.04em; margin-bottom: 2px;">Servicio</div>
+              <div id="modal-cancelar-cita-servicio" style="font-size: 0.88rem; font-weight: 700; color: var(--color-sumi);">—</div>
+            </div>
+            <div>
+              <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--color-muted); letter-spacing: 0.04em; margin-bottom: 2px;">Paciente</div>
+              <div id="modal-cancelar-cita-mascota" style="font-size: 0.88rem; font-weight: 700; color: var(--color-sumi);">—</div>
+            </div>
+            <div>
+              <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--color-muted); letter-spacing: 0.04em; margin-bottom: 2px;">Fecha y Hora</div>
+              <div id="modal-cancelar-cita-fechahora" style="font-size: 0.88rem; font-weight: 700; color: var(--color-sumi);">—</div>
+            </div>
+            <div>
+              <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--color-muted); letter-spacing: 0.04em; margin-bottom: 2px;">Profesional</div>
+              <div id="modal-cancelar-cita-profesional" style="font-size: 0.88rem; font-weight: 700; color: var(--color-sumi);">—</div>
+            </div>
+          </div>
+
+          <!-- Motivo opcional -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="modal-cancelar-cita-motivo" class="form-label" style="font-size: 0.84rem; font-weight: 600; color: var(--color-sumi); margin-bottom: 6px;">
+              Motivo de cancelación <span style="font-weight: 400; color: var(--color-muted); font-size: 0.78rem;">(opcional)</span>
+            </label>
+            <textarea
+              id="modal-cancelar-cita-motivo"
+              class="form-control"
+              rows="2"
+              placeholder="Indica brevemente el motivo para registro clínico..."
+              style="resize: none; font-size: 0.88rem;"
+            ></textarea>
+          </div>
+
+          <input type="hidden" id="modal-cancelar-cita-id" value="" />
+        </div>
+        <div class="client-modal-footer" style="justify-content: flex-end; gap: 10px; padding: 14px 24px; background: var(--color-washi-light, #faf7f0); border-top: 1px solid var(--color-suna, #d8cdbb);">
+          <button
+            type="button"
+            class="btn btn-ghost"
+            onclick="cerrarModalCancelarCita(event)"
+          >
+            VOLVER
+          </button>
+          <button
+            type="button"
+            id="btn-confirmar-cancelar-cita"
+            class="btn btn-primary"
+            style="background: #C63C32; border-color: #C63C32; color: #FFFFFF;"
+            onclick="confirmarCancelarCita(event)"
+          >
+            CONFIRMAR CANCELACIÓN
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Editar Mascota del Cliente -->
+    <div
+      id="modal-editar-mascota-backdrop"
+      class="client-modal-backdrop"
+      style="display: none"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-editar-mascota-title"
+      onclick="if (event.target === this) cerrarModalEditarMascota(event)"
+    >
+      <div class="client-modal-card client-modal-lg" role="document">
+        <div class="client-modal-header">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span class="client-hanko-seal">家族</span>
+            <div>
+              <span class="client-modal-kicker">EDICIÓN DE PACIENTE ／ PET LAND</span>
+              <h3 id="modal-editar-mascota-title" class="client-modal-title">
+                Editar Datos de Mascota
+              </h3>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="client-modal-close-btn"
+            onclick="cerrarModalEditarMascota(event)"
+            aria-label="Cerrar ventana modal"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div
+          id="modal-editar-mascota-alert-box"
+          style="
+            display: none;
+            margin: 14px 20px 0;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 500;
+          "
+        ></div>
+
+        <form id="form-editar-mascota" onsubmit="guardarEdicionMascota(event)">
+          <input type="hidden" id="edit-pet-id" value="" />
+          <div class="client-modal-body">
+            <div class="client-form-grid">
+              <!-- Fila 1: Nombre y Especie -->
+              <div class="form-group">
+                <label for="edit-pet-nombre">Nombre de la mascota <span style="color:var(--color-vermilion)">*</span></label>
+                <input
+                  type="text"
+                  id="edit-pet-nombre"
+                  class="form-control"
+                  placeholder="Ej: Max, Luna"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="edit-pet-especie">Especie <span style="color:var(--color-vermilion)">*</span></label>
+                <select id="edit-pet-especie" class="form-control" required>
+                  <option value="Canino">Perro / Canino</option>
+                  <option value="Felino">Gato / Felino</option>
+                  <option value="Exótico">Otra / Exótico</option>
+                </select>
+              </div>
+
+              <!-- Fila 2: Raza y Sexo -->
+              <div class="form-group">
+                <label for="edit-pet-raza">Raza</label>
+                <input
+                  type="text"
+                  id="edit-pet-raza"
+                  class="form-control"
+                  placeholder="Ej: Mestizo, Golden Retriever"
+                />
+              </div>
+              <div class="form-group">
+                <label for="edit-pet-sexo">Sexo</label>
+                <select id="edit-pet-sexo" class="form-control">
+                  <option value="Macho">Macho</option>
+                  <option value="Hembra">Hembra</option>
+                </select>
+              </div>
+
+              <!-- Fila 3: Peso y Color -->
+              <div class="form-group">
+                <label for="edit-pet-peso">Peso (kg)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.1"
+                  max="150"
+                  id="edit-pet-peso"
+                  class="form-control"
+                  placeholder="Ej: 8.5"
+                />
+              </div>
+              <div class="form-group">
+                <label for="edit-pet-color">Color o Señas</label>
+                <input
+                  type="text"
+                  id="edit-pet-color"
+                  class="form-control"
+                  placeholder="Ej: Café con manchas blancas"
+                />
+              </div>
+
+              <!-- Fila 4: Fecha de Nacimiento y Foto -->
+              <div class="form-group">
+                <label for="edit-pet-fecha-nacimiento">Fecha de nacimiento aproximada</label>
+                <input
+                  type="date"
+                  id="edit-pet-fecha-nacimiento"
+                  class="form-control"
+                />
+              </div>
+              <div class="form-group">
+                <label for="edit-pet-foto-url">URL de Fotografía</label>
+                <input
+                  type="text"
+                  id="edit-pet-foto-url"
+                  class="form-control"
+                  placeholder="img/mascotas/... o https://..."
+                />
+              </div>
+
+              <!-- Fila 5: Alergias o notas médicas -->
+              <div class="form-group full-width" style="grid-column: 1 / -1;">
+                <label for="edit-pet-notas">Alergias o notas especiales del tutor</label>
+                <input
+                  type="text"
+                  id="edit-pet-notas"
+                  class="form-control"
+                  placeholder="Ej: Alérgico a antipulgas, sensible de piel..."
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="client-modal-footer">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              onclick="cerrarModalEditarMascota(event)"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              id="btn-guardar-edicion-mascota"
+              class="btn btn-primary"
+            >
+              Guardar Cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div id="historial-print-container" aria-hidden="true" style="display: none;"></div>
+
+    <!-- Selector Oficial de Fecha Pet Land -->
+    <script src="js/petland-datepicker.js?v=20261028-fase14-2-v1"></script>
+    <!-- Script Oficial Reactivo del Panel Cliente -->
+    <script src="js/panel-cliente.js?v=20261117-kpi-proxima-cita-v1"></script>
+    <script src="js/profile-dropdown.js?v=20260916-form-agendar-layout-v1"></script>
+  </body>
+</html>

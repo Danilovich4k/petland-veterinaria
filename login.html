@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión — Clínica Veterinaria Pet Land</title>
+    <meta
+      name="description"
+      content="Accede a la plataforma clínica de Pet Land para gestionar citas, mascotas y fichas médicas."
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="assets/images/logo/logo-petland-seal.png?v=20260917-favicon"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&family=Noto+Serif+JP:wght@400;500;600;700&family=Noto+Sans:wght@300;400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/login.css?v=20261110-login-responsive-final" />
+  </head>
+  <body class="login-body-jp">
+    <div class="login-page-wrapper">
+      <!-- ═══ PANEL IZQUIERDO: Escena Editorial Japonesa Pet Land (40%) ═══ -->
+      <aside class="login-visual-panel">
+        <!-- Textura Washi de Fondo -->
+        <div class="login-washi-layer" aria-hidden="true"></div>
+
+        <!-- Patrón Seigaiha en Esquinas y Paisaje -->
+        <div class="login-seigaiha-bg" aria-hidden="true"></div>
+
+        <!-- Rama y Flores de Sakura entrando desde arriba a la izquierda -->
+        <div class="login-sakura-branch" aria-hidden="true">
+          <svg
+            viewBox="0 0 400 320"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M0 20 C80 30 140 60 210 120 C250 155 300 170 370 190 M170 100 C210 65 265 70 320 90 M240 150 C280 185 330 200 390 230"
+              stroke="#5B4638"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              opacity="0.45"
+            />
+            <circle
+              cx="370"
+              cy="190"
+              r="7"
+              fill="#C63C32"
+              fill-opacity="0.65"
+            />
+            <circle
+              cx="370"
+              cy="190"
+              r="3.5"
+              fill="#F2C9C1"
+              fill-opacity="0.8"
+            />
+            <circle cx="320" cy="90" r="8" fill="#E8A39A" fill-opacity="0.6" />
+            <circle cx="320" cy="90" r="4" fill="#FFFDF8" fill-opacity="0.8" />
+            <circle
+              cx="210"
+              cy="120"
+              r="7.5"
+              fill="#C63C32"
+              fill-opacity="0.6"
+            />
+            <circle
+              cx="210"
+              cy="120"
+              r="3.8"
+              fill="#E8A39A"
+              fill-opacity="0.75"
+            />
+            <circle cx="390" cy="230" r="6" fill="#F2C9C1" fill-opacity="0.7" />
+          </svg>
+        </div>
+
+        <!-- Marco Shoji Perimetral -->
+        <div class="login-shoji-grid" aria-hidden="true"></div>
+
+        <!-- Lámpara Andon Japonesa con Iluminación Cálida -->
+        <div class="login-andon-lamp" aria-hidden="true">
+          <div class="andon-glow"></div>
+          <div class="andon-frame">
+            <span class="andon-rib"></span>
+            <span class="andon-rib"></span>
+          </div>
+        </div>
+
+        <!-- Contenido Editorial del Panel Izquierdo -->
+        <div class="login-visual-content">
+          <!-- Logo Nuevo Pet Land: Sello Hanko Perro + Gato -->
+          <div class="login-brand-block">
+            <a
+              href="index.html"
+              class="login-brand-link"
+              title="Volver a Pet Land"
+            >
+              <div class="login-hanko-seal" aria-hidden="true">
+                <img
+                  src="assets/images/logo/logo-petland-seal.png"
+                  alt="Sello Oficial Pet Land"
+                  width="64"
+                  height="64"
+                />
+              </div>
+              <div class="login-brand-text">
+                <span class="login-brand-name">PET <em>LAND</em></span>
+                <span class="login-brand-sub">CLÍNICA VETERINARIA</span>
+              </div>
+            </a>
+          </div>
+
+          <!-- Frase Editorial Japonesa -->
+          <div class="login-quote-block">
+            <p class="login-jp-quote">大切な家族に、<br />やさしいケアを</p>
+            <div class="login-quote-divider" aria-hidden="true"></div>
+            <p class="login-es-quote">
+              Cuidado compasivo y medicina preventiva de excelencia para tu
+              compañero de vida.
+            </p>
+
+            <!-- Sello Hanko Decorativo (Seguridad & Confianza) -->
+            <div class="login-seal-decor" aria-hidden="true">
+              <div class="hanko-stamp-box">
+                <span>安心</span>
+                <span>信頼</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Silueta Ukiyo-e / Sumi-e del Monte Fuji en la Base -->
+        <div class="login-fuji-landscape" aria-hidden="true">
+          <svg
+            viewBox="0 0 600 240"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M60 240 L260 90 C280 75 320 75 340 90 L540 240 Z"
+              fill="#26364A"
+              fill-opacity="0.04"
+            />
+            <path
+              d="M260 90 C280 75 320 75 340 90 L320 115 C300 105 285 105 265 115 Z"
+              fill="#FFFDF8"
+              fill-opacity="0.35"
+            />
+            <path
+              d="M0 240 C100 220 200 230 300 220 C400 210 500 230 600 220 L600 240 Z"
+              fill="#D8CDBB"
+              fill-opacity="0.12"
+            />
+          </svg>
+        </div>
+      </aside>
+
+      <!-- ═══ PANEL DERECHO: Formulario de Inicio de Sesión (60%) ═══ -->
+      <main class="login-form-panel">
+        <div class="login-form-panel-bg" aria-hidden="true"></div>
+
+        <!-- Barra Superior: Volver y Selector de Idioma -->
+        <div class="login-top-bar">
+          <a href="index.html" class="login-back-btn">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="back-arrow-icon"
+              aria-hidden="true"
+            >
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span>Volver al inicio</span>
+          </a>
+
+          <div class="login-lang-badge" aria-label="Idioma">
+            <span class="lang-dot"></span>
+            <span>ES / 日本語</span>
+          </div>
+        </div>
+
+        <!-- Contenedor Central de la Card -->
+        <div class="login-card-container">
+          <!-- Card de Login con Marco Shoji en Esquinas -->
+          <div class="login-shoji-card">
+            <div class="card-shoji-corners" aria-hidden="true"></div>
+
+            <!-- Cabecera de la Card -->
+            <div class="login-card-header">
+              <span class="login-kicker">BIENVENIDO</span>
+              <h1 class="login-card-title">Inicia sesión en tu cuenta</h1>
+              <div class="login-paw-divider" aria-hidden="true">
+                <span class="paw-line"></span>
+                <span class="paw-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    width="15"
+                    height="15"
+                  >
+                    <path
+                      d="M12 10.5c1.38 0 2.5-1.12 2.5-2.5S13.38 5.5 12 5.5 9.5 6.62 9.5 8s1.12 2.5 2.5 2.5zm-5-1c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm10 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-5 4c-2.48 0-4.5 1.57-4.5 3.5 0 1.25.86 2.34 2.16 2.95.74.35 1.55.55 2.34.55s1.6-.2 2.34-.55c1.3-.61 2.16-1.7 2.16-2.95 0-1.93-2.02-3.5-4.5-3.5zm-6.5.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm13 0c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"
+                    />
+                  </svg>
+                </span>
+                <span class="paw-line"></span>
+              </div>
+            </div>
+
+            <!-- Alerta de Feedback (Preservando ID login-alert) -->
+            <div
+              id="login-alert"
+              class="alert"
+              style="display: none"
+              role="alert"
+              aria-live="polite"
+            ></div>
+
+            <!-- Formulario de Login (Preservando IDs funcionales) -->
+            <form id="form-login" novalidate>
+              <!-- Campo Correo Electrónico -->
+              <div class="form-group-jp">
+                <label class="form-label-jp" for="email">
+                  CORREO ELECTRÓNICO <span class="req-jp">*</span>
+                </label>
+                <div class="input-icon-wrap">
+                  <span class="input-lead-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  </span>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-input-jp"
+                    placeholder="ejemplo@correo.com"
+                    required
+                    autocomplete="email"
+                    aria-describedby="error-email"
+                    aria-invalid="false"
+                  />
+                </div>
+                <div
+                  id="error-email"
+                  class="form-error"
+                  aria-live="polite"
+                ></div>
+              </div>
+
+              <!-- Campo Contraseña -->
+              <div class="form-group-jp">
+                <label class="form-label-jp" for="password">
+                  CONTRASEÑA <span class="req-jp">*</span>
+                </label>
+                <div class="input-icon-wrap password-wrapper">
+                  <span class="input-lead-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                  </span>
+                  <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="form-input-jp"
+                    placeholder="Ingresa tu contraseña"
+                    required
+                    autocomplete="current-password"
+                    aria-describedby="error-password"
+                    aria-invalid="false"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-jp"
+                    id="toggle-password"
+                    aria-label="Mostrar u ocultar contraseña"
+                    aria-pressed="false"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+                <div
+                  id="error-password"
+                  class="form-error"
+                  aria-live="polite"
+                ></div>
+              </div>
+
+              <!-- Fila Recordar / Recuperar Contraseña -->
+              <div class="form-extra-row">
+                <label class="checkbox-label-jp">
+                  <input
+                    type="checkbox"
+                    id="remember"
+                    name="remember"
+                    class="checkbox-input-jp"
+                  />
+                  <span class="checkbox-text">Recordarme</span>
+                </label>
+
+                <a href="recuperar-password.html" class="forgot-link-jp">
+                  ¿Olvidaste tu contraseña?
+                </a>
+              </div>
+
+              <!-- Botón de Envío (Preservando ID btn-login) -->
+              <div class="form-submit-wrap">
+                <button type="submit" id="btn-login" class="btn-login-submit">
+                  <span class="btn-seigaiha-pattern" aria-hidden="true"></span>
+                  <span class="btn-paw-lead" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      width="18"
+                      height="18"
+                    >
+                      <path
+                        d="M12 10.5c1.38 0 2.5-1.12 2.5-2.5S13.38 5.5 12 5.5 9.5 6.62 9.5 8s1.12 2.5 2.5 2.5zm-5-1c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm10 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-5 4c-2.48 0-4.5 1.57-4.5 3.5 0 1.25.86 2.34 2.16 2.95.74.35 1.55.55 2.34.55s1.6-.2 2.34-.55c1.3-.61 2.16-1.7 2.16-2.95 0-1.93-2.02-3.5-4.5-3.5zm-6.5.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm13 0c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"
+                      />
+                    </svg>
+                  </span>
+                  <span class="btn-text">INICIAR SESIÓN</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Registro Footer -->
+            <div class="login-register-footer">
+              ¿No tienes una cuenta?
+              <a href="registro.html" class="register-link-jp"
+                >Crear cuenta / Regístrate aquí</a
+              >
+            </div>
+          </div>
+
+          <!-- Pie Editorial del Panel Derecho -->
+          <div class="login-editorial-bottom">
+            <span class="gold-paw-icon" aria-hidden="true">🐾</span>
+            <p class="jp-bottom-motto">すべての命に、最高のケアを。</p>
+            <p class="es-bottom-brand">PET LAND · CLÍNICA VETERINARIA</p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/login.js?v=20260820-jp1"></script>
+  </body>
+</html>

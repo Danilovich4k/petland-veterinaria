@@ -1,0 +1,5010 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel Recepcionista — Clínica Pet Land</title>
+    <meta
+      name="description"
+      content="Gestión de citas, agenda, clientes, mascotas, pagos, inventario y reportes en Pet Land."
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="assets/images/logo/logo-petland-seal.png?v=20260917-favicon"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="css/panel-recepcionista.css?v=20261108-solicitud-reposicion-v2"
+    />
+    <link
+      rel="stylesheet"
+      href="css/petland-datepicker.css?v=20261028-fase14-3-v1"
+    />
+    <link
+      rel="stylesheet"
+      href="css/profile-dropdown.css?v=20260916-receptionist-f5-persistence-v8"
+    />
+    <style>
+      body.panel-preload-hidden {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+    </style>
+    <script>
+      // Control de restauración de scroll nativo y F5 SPA en Panel Recepcionista
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      (function () {
+        try {
+          var hash = (window.location.hash || "").replace("#", "").trim();
+          var stored =
+            sessionStorage.getItem("petland_recep_active_section") ||
+            localStorage.getItem("petland_recep_active_section") ||
+            sessionStorage.getItem("recep_seccion_activa") ||
+            localStorage.getItem("recep_seccion_activa");
+          var raw = (hash || stored || "inicio").replace("seccion-", "");
+          var valid = [
+            "inicio",
+            "citas",
+            "agendar",
+            "clientes",
+            "mascotas",
+            "servicios",
+            "pagos",
+            "disponibilidad",
+            "recordatorios",
+            "mensajeria",
+            "inventario",
+            "reportes",
+            "configuracion",
+            "perfil",
+          ];
+          var canonical = valid.indexOf(raw) !== -1 ? raw : "inicio";
+          window.__PETLAND_RECEP_INIT_SEC__ = "seccion-" + canonical;
+          window.__RECEP_INIT_SEC__ = "seccion-" + canonical;
+
+          var savedY =
+            sessionStorage.getItem("petland_recep_scroll_y") ||
+            localStorage.getItem("petland_recep_scroll_y");
+          var targetY =
+            savedY !== null && !isNaN(Number(savedY))
+              ? Math.max(0, parseInt(savedY, 10))
+              : 0;
+          window.__PETLAND_RECEP_TARGET_Y__ = targetY;
+
+          var styleEl = document.createElement("style");
+          styleEl.id = "petland-recep-f5-style";
+          var cssText = "";
+          if (canonical !== "inicio") {
+            cssText += "#seccion-inicio { display: none !important; }\n";
+            cssText +=
+              "#seccion-" +
+              canonical +
+              " { display: block !important;" +
+              (targetY > 0
+                ? " min-height: calc(100vh + " +
+                  (targetY + 150) +
+                  "px) !important;"
+                : "") +
+              " }\n";
+            cssText +=
+              "#nav-seccion-inicio { background: transparent !important; color: inherit !important; font-weight: 500 !important; }\n";
+            cssText +=
+              "#nav-seccion-" +
+              canonical +
+              " { background: var(--color-washi-mid, #f4efe6) !important; color: var(--color-vermilion, #c63c32) !important; font-weight: 700 !important; }\n";
+          } else if (targetY > 0) {
+            cssText +=
+              "#seccion-inicio { min-height: calc(100vh + " +
+              (targetY + 150) +
+              "px) !important; }\n";
+          }
+          if (cssText) {
+            styleEl.textContent = cssText;
+            document.head.appendChild(styleEl);
+          }
+
+          if (targetY > 0) {
+            window.scrollTo(0, targetY);
+            document.documentElement.scrollTop = targetY;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="panel-preload-hidden">
+    <script>
+      (function () {
+        try {
+          var targetY = window.__PETLAND_RECEP_TARGET_Y__;
+          if (targetY && targetY > 0) {
+            window.scrollTo(0, targetY);
+            document.documentElement.scrollTop = targetY;
+            if (document.body) document.body.scrollTop = targetY;
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Marca de agua decorativa sutil en esquina inferior -->
+    <div class="portal-watermark-decor" aria-hidden="true">
+      <img src="assets/images/logo/logo-petland-seal.png" alt="" />
+    </div>
+
+    <div class="portal">
+      <!-- ── SIDEBAR JAPONÉS EDITORIAL ─────────────────────────────────── -->
+      <aside
+        class="sidebar"
+        id="sidebar"
+        aria-label="Menú principal de recepción"
+      >
+        <!-- Fondo Washi y Fuji tenue en Sidebar -->
+        <div class="sidebar-bg-decor" aria-hidden="true">
+          <div class="sidebar-fuji-bottom">
+            <svg
+              viewBox="0 0 260 90"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 90 L110 35 C120 28 140 28 150 35 L240 90 Z"
+                fill="#26364A"
+                fill-opacity="0.25"
+              />
+              <path
+                d="M110 35 C120 28 140 28 150 35 L140 45 C130 42 125 42 115 45 Z"
+                fill="#FFFDF8"
+                fill-opacity="0.6"
+              />
+              <path
+                d="M240 20 C220 30 200 45 180 70"
+                stroke="#5B4638"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                opacity="0.3"
+              />
+              <circle
+                cx="180"
+                cy="70"
+                r="3"
+                fill="#C63C32"
+                fill-opacity="0.35"
+              />
+              <circle
+                cx="210"
+                cy="35"
+                r="3.5"
+                fill="#E8A39A"
+                fill-opacity="0.45"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Cabecera del Sidebar con Logo Oficial Pet Land y Rol Integrado -->
+        <div class="sidebar-header">
+          <a
+            href="index.html"
+            class="brand"
+            title="Ir al sitio público de Pet Land"
+          >
+            <div class="brand-seal" aria-hidden="true">
+              <img
+                src="assets/images/logo/logo-petland-seal.png"
+                alt="Sello Oficial Pet Land"
+                width="40"
+                height="40"
+              />
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">PET <em>LAND</em></span>
+              <span class="brand-sub">CLÍNICA<br />VETERINARIA</span>
+            </div>
+          </a>
+          <span class="sidebar-role-badge">RECEPCIONISTA</span>
+        </div>
+
+        <!-- Menú de Navegación con Cajas Uniformes de Iconos de 20x20px -->
+        <nav class="sidebar-nav">
+          <span class="sidebar-nav-heading">Principal</span>
+          <a
+            href="#seccion-inicio"
+            class="sidebar-link active"
+            id="nav-seccion-inicio"
+            onclick="cambiarSeccionRecepcionista('seccion-inicio', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+            </span>
+            Inicio
+          </a>
+          <a
+            href="#seccion-citas"
+            class="sidebar-link"
+            id="nav-seccion-citas"
+            onclick="cambiarSeccionRecepcionista('seccion-citas', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </span>
+            Citas
+          </a>
+          <a
+            href="#seccion-agendar"
+            class="sidebar-link"
+            id="nav-seccion-agendar"
+            onclick="cambiarSeccionRecepcionista('seccion-agendar', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <line x1="12" y1="14" x2="12" y2="18" />
+                <line x1="10" y1="16" x2="14" y2="16" />
+              </svg>
+            </span>
+            Agendar hora
+          </a>
+          <a
+            href="#seccion-clientes"
+            class="sidebar-link"
+            id="nav-seccion-clientes"
+            onclick="cambiarSeccionRecepcionista('seccion-clientes', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+            Clientes
+          </a>
+          <a
+            href="#seccion-mascotas"
+            class="sidebar-link"
+            id="nav-seccion-mascotas"
+            onclick="cambiarSeccionRecepcionista('seccion-mascotas', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"
+                />
+                <path
+                  d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"
+                />
+                <path d="M8 14v.5" />
+                <path d="M16 14v.5" />
+                <path d="M11.25 16.25h1.5L12 17l-.75-.75Z" />
+                <path
+                  d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309m-9.243-6.082A8.801 8.801 0 0 1 12 5c.78 0 1.5.108 2.161.306"
+                />
+              </svg>
+            </span>
+            Mascotas
+          </a>
+          <a
+            href="#seccion-servicios"
+            class="sidebar-link"
+            id="nav-seccion-servicios"
+            onclick="cambiarSeccionRecepcionista('seccion-servicios', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </span>
+            Servicios
+          </a>
+          <a
+            href="#seccion-pagos"
+            class="sidebar-link"
+            id="nav-seccion-pagos"
+            onclick="cambiarSeccionRecepcionista('seccion-pagos', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+              </svg>
+            </span>
+            Pagos
+          </a>
+          <a
+            href="#seccion-disponibilidad"
+            class="sidebar-link"
+            id="nav-seccion-disponibilidad"
+            onclick="
+              cambiarSeccionRecepcionista('seccion-disponibilidad', event)
+            "
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </span>
+            Disponibilidad
+          </a>
+
+          <div class="sidebar-sep"></div>
+          <span class="sidebar-nav-heading">Gestión</span>
+
+          <a
+            href="#seccion-recordatorios"
+            class="sidebar-link"
+            id="nav-seccion-recordatorios"
+            onclick="
+              cambiarSeccionRecepcionista('seccion-recordatorios', event)
+            "
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+            </span>
+            Recordatorios
+          </a>
+          <a
+            href="#seccion-mensajeria"
+            class="sidebar-link"
+            id="nav-seccion-mensajeria"
+            onclick="cambiarSeccionRecepcionista('seccion-mensajeria', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                />
+              </svg>
+            </span>
+            <span>Mensajería</span>
+            <span class="sidebar-badge" id="recep-mensajes-badge" style="display: none;">0</span>
+          </a>
+          <a
+            href="#seccion-inventario"
+            class="sidebar-link"
+            id="nav-seccion-inventario"
+            onclick="cambiarSeccionRecepcionista('seccion-inventario', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+            </span>
+            Inventario
+          </a>
+          <a
+            href="#seccion-reportes"
+            class="sidebar-link"
+            id="nav-seccion-reportes"
+            onclick="cambiarSeccionRecepcionista('seccion-reportes', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+            </span>
+            Reportes
+          </a>
+          <a
+            href="#seccion-configuracion"
+            class="sidebar-link"
+            id="nav-seccion-configuracion"
+            onclick="
+              cambiarSeccionRecepcionista('seccion-configuracion', event)
+            "
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                />
+              </svg>
+            </span>
+            Configuración
+          </a>
+
+          <div class="sidebar-sep"></div>
+          <span class="sidebar-nav-heading">Perfil</span>
+
+          <a
+            href="#seccion-perfil"
+            class="sidebar-link"
+            id="nav-seccion-perfil"
+            onclick="cambiarSeccionRecepcionista('seccion-perfil', event)"
+          >
+            <span class="sidebar-icon-box">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+            Mi perfil
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <a
+            href="login.html"
+            class="sidebar-logout btn-logout"
+            id="btn-logout-recep"
+            onclick="cerrarSesionRecepcionista(event)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Cerrar sesión</span>
+          </a>
+
+          <div class="sidebar-jp-footer">富士山・桜・PET LAND</div>
+
+          <div class="sidebar-sep" style="margin: 4px 0 8px 0"></div>
+
+          <div class="sidebar-user">
+            <div class="sidebar-avatar" id="sidebar-avatar">RC</div>
+            <div class="sidebar-user-info">
+              <h4 id="sidebar-user-name">Recepcionista</h4>
+              <span id="sidebar-user-email">RECEPCIONISTA</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ── CONTENIDO PRINCIPAL Y TOPBAR ─────────────────────────────── -->
+      <div class="main">
+        <header class="topbar">
+          <!-- Zona Izquierda -->
+          <div class="topbar-left">
+            <button
+              class="sidebar-toggle"
+              id="sidebar-toggle"
+              aria-label="Abrir menú"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div class="topbar-welcome">
+              <span>🐾</span>
+              <span id="topbar-saludo-txt">Hola</span>
+            </div>
+          </div>
+
+          <!-- Zona Central: Inmóvil -->
+          <div class="topbar-center">
+            <div class="topbar-breadcrumb">
+              <span class="breadcrumb-label">PORTAL DE RECEPCIÓN</span>
+              <span class="breadcrumb-sep">/</span>
+              <span class="breadcrumb-current" id="topbar-breadcrumb-current"
+                >INICIO</span
+              >
+            </div>
+          </div>
+
+          <!-- Zona Derecha: Herramientas -->
+          <div class="topbar-actions">
+            <!-- Botón Calendario -->
+            <button
+              type="button"
+              class="btn-topbar-tool"
+              id="topbar-btn-calendar"
+              onclick="abrirModalAgendaRapidaRecep(event)"
+              title="Agenda rápida del día"
+              aria-label="Agenda rápida del día"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#FFFFFF"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </button>
+
+            <!-- Centro de Notificaciones de Recepción -->
+            <div class="recep-notif-wrapper" id="recep-notif-wrapper">
+              <button
+                type="button"
+                class="btn-topbar-tool"
+                id="topbar-btn-notif"
+                onclick="toggleNotificacionesRecepcionista(event)"
+                title="Ver alertas y recordatorios"
+                aria-label="Ver alertas y recordatorios"
+                aria-haspopup="true"
+                aria-expanded="false"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                <span
+                  class="topbar-badge-count"
+                  id="topbar-notif-count"
+                  style="display: none"
+                  >0</span
+                >
+              </button>
+
+              <!-- Popover de Notificaciones -->
+              <div
+                class="recep-notif-popover"
+                id="recep-notif-popover"
+                role="dialog"
+                aria-label="Alertas y notificaciones de recepción"
+              >
+                <div class="recep-notif-header">
+                  <div class="recep-notif-header-title">
+                    <h4>Notificaciones</h4>
+                    <span
+                      class="recep-notif-badge-pill"
+                      id="recep-notif-header-count"
+                      >Al día</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    class="recep-notif-link-btn"
+                    id="recep-notif-btn-all"
+                    onclick="
+                      cambiarSeccionRecepcionista('seccion-citas', event);
+                      cerrarNotificacionesRecepcionista();
+                    "
+                    title="Ver gestión de citas"
+                  >
+                    Ver citas
+                  </button>
+                </div>
+                <div
+                  class="recep-notif-list"
+                  id="recep-notif-list"
+                  role="feed"
+                  aria-busy="false"
+                >
+                  <div class="recep-notif-state-box">
+                    <div class="recep-notif-spinner"></div>
+                    <span>Cargando notificaciones...</span>
+                  </div>
+                </div>
+                <div class="recep-notif-footer" id="recep-notif-footer">
+                  <button
+                    type="button"
+                    class="recep-notif-footer-btn"
+                    id="recep-notif-btn-read-all"
+                    onclick="marcarNotificacionesLeidasRecepcionista(event)"
+                  >
+                    Marcar todas como leídas
+                  </button>
+                  <button
+                    type="button"
+                    class="recep-notif-footer-btn"
+                    id="recep-notif-btn-clear-read"
+                    onclick="confirmarLimpiarLeidasRecepcionista(event)"
+                  >
+                    Limpiar leídas
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Perfil Recepción Dropdown -->
+            <div
+              class="topbar-user-dropdown-wrapper"
+              id="recep-profile-dropdown-wrapper"
+            >
+              <button
+                type="button"
+                class="topbar-user-badge topbar-user-btn"
+                id="recep-profile-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                title="Mi perfil y opciones"
+              >
+                <div class="topbar-user-avatar" id="topbar-user-avatar">RC</div>
+                <div class="topbar-user-meta">
+                  <span class="topbar-user-name" id="topbar-user-fullname"
+                    >Recepcionista</span
+                  >
+                  <span class="topbar-user-role">RECEPCIONISTA</span>
+                </div>
+                <svg
+                  class="topbar-user-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="14"
+                  height="14"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+
+              <!-- Menú Desplegable -->
+              <div class="topbar-user-menu" id="recep-profile-menu" role="menu">
+                <button
+                  type="button"
+                  class="topbar-user-menu-item"
+                  id="recep-menu-perfil"
+                  role="menuitem"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span>Mi perfil</span>
+                </button>
+                <button
+                  type="button"
+                  class="topbar-user-menu-item topbar-user-menu-item-danger"
+                  id="recep-menu-logout"
+                  role="menuitem"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Cerrar sesión</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 1: INICIO (Dashboard Recepcionista Principal)
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-inicio" class="panel-section active">
+            <!-- ── 1. HERO PRINCIPAL DE BIENVENIDA (Composición Japonesa Editorial) ── -->
+            <div class="jp-welcome-hero">
+              <div class="welcome-shoji-corner-tl" aria-hidden="true"></div>
+              <div class="welcome-shoji-corner-br" aria-hidden="true"></div>
+
+              <div class="jp-welcome-content">
+                <span class="welcome-kicker"
+                  >PORTAL DE RECEPCIÓN ／ ようこそ</span
+                >
+                <h2 class="welcome-title-jp">Panel de <em>Recepción</em></h2>
+                <p class="welcome-lead">
+                  Gestión y coordinación de citas, clientes, mascotas y atención
+                  veterinaria.
+                </p>
+                <div class="welcome-divider" aria-hidden="true"></div>
+                <p class="welcome-desc">
+                  Coordina el flujo de atención clínica, agenda citas médicas,
+                  registra nuevos tutores y supervisa los pagos y estados
+                  operativos de la jornada con dedicación y excelencia.
+                </p>
+                <div class="welcome-hero-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    onclick="
+                      cambiarSeccionRecepcionista('seccion-agendar', event)
+                    "
+                  >
+                    + AGENDAR NUEVA HORA
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    onclick="abrirModalNuevoCliente()"
+                  >
+                    + REGISTRAR CLIENTE
+                  </button>
+                </div>
+              </div>
+
+              <!-- Ilustración Japonesa: Sol Rojo, Monte Fuji, Sakura, Seigaiha y Siluetas -->
+              <div class="jp-welcome-artwork" aria-hidden="true">
+                <svg
+                  viewBox="0 0 340 180"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <!-- Sol Naciente Rojo Suave -->
+                  <circle
+                    cx="240"
+                    cy="80"
+                    r="48"
+                    fill="#C63C32"
+                    fill-opacity="0.16"
+                  />
+                  <!-- Silueta Monte Fuji Tenue -->
+                  <path
+                    d="M120 180 L230 65 C240 55 260 55 270 65 L340 180 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M230 65 C240 55 260 55 270 65 L260 85 C250 80 245 80 235 85 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.6"
+                  />
+                  <!-- Ondas Seigaiha en Base -->
+                  <path
+                    d="M80 180 C110 165 140 170 170 165 C200 160 230 170 260 165 L340 180 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.2"
+                  />
+                  <!-- Ramas de Sakura -->
+                  <path
+                    d="M340 10 C290 25 240 35 190 70 M270 22 C240 5 210 10 180 25"
+                    stroke="#5B4638"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    opacity="0.35"
+                  />
+                  <circle
+                    cx="190"
+                    cy="70"
+                    r="5"
+                    fill="#C63C32"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="210"
+                    cy="10"
+                    r="5.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.6"
+                  />
+                  <circle
+                    cx="250"
+                    cy="30"
+                    r="4.5"
+                    fill="#F2C9C1"
+                    fill-opacity="0.7"
+                  />
+                  <!-- Siluetas de Perro y Gato -->
+                  <path
+                    d="M40 175 C40 150 55 145 65 135 C70 130 75 130 80 135 C88 142 90 160 90 175 Z"
+                    fill="#2D2A26"
+                    fill-opacity="0.25"
+                  />
+                  <path
+                    d="M95 175 C95 158 105 152 112 146 C115 142 118 142 120 146 C125 152 128 165 128 175 Z"
+                    fill="#B28A4A"
+                    fill-opacity="0.3"
+                  />
+                  <!-- Pequeños Pájaros en Vuelo -->
+                  <path
+                    d="M140 40 Q145 35 150 40 Q155 35 160 40"
+                    stroke="#5B4638"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M165 50 Q169 46 173 50 Q177 46 181 50"
+                    stroke="#5B4638"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    opacity="0.35"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- ── 2. CABECERA RESUMEN DE LA JORNADA CON SELLO HANKO ── -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="recep-seal-vertical" title="受付">受付</div>
+                <h2 class="panel-header-title">Resumen de la jornada</h2>
+                <p class="panel-header-subtitle">
+                  Indicadores de actividad operativa y consultas programadas
+                  para hoy en Pet Land
+                </p>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.12"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.05"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.18"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60 M225 21 C200 7 175 11 150 23"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.35"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="210"
+                    cy="30"
+                    r="4"
+                    fill="#F2C9C1"
+                    fill-opacity="0.6"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- ── 3. GRILLA UNIFORME DE 5 KPIS ── -->
+            <div class="recep-kpi-grid">
+              <!-- KPI 1: Citas Hoy -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">HOY</span>
+                  <div class="recep-kpi-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span class="recep-kpi-number" id="kpi-citas-hoy">0</span>
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Citas de hoy</h4>
+                  <span>Programadas jornada</span>
+                </div>
+              </div>
+
+              <!-- KPI 2: Citas Pendientes -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">PEND</span>
+                  <div class="recep-kpi-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span class="recep-kpi-number" id="kpi-citas-pendientes"
+                    >0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Citas pendientes</h4>
+                  <span>Por confirmar / sala</span>
+                </div>
+              </div>
+
+              <!-- KPI 3: Clientes Registrados -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">BASE</span>
+                  <div class="recep-kpi-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span class="recep-kpi-number" id="kpi-clientes-registrados"
+                    >0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Clientes</h4>
+                  <span>Tutores en sistema</span>
+                </div>
+              </div>
+
+              <!-- KPI 4: Pagos Pendientes -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">CAJA</span>
+                  <div class="recep-kpi-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <rect x="2" y="5" width="20" height="14" rx="2" />
+                      <line x1="2" y1="10" x2="22" y2="10" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span class="recep-kpi-number" id="kpi-pagos-pendientes"
+                    >0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Pagos pendientes</h4>
+                  <span>Cobros por regularizar</span>
+                </div>
+              </div>
+
+              <!-- KPI 5: Recordatorios -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">AVISO</span>
+                  <div class="recep-kpi-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span class="recep-kpi-number" id="kpi-recordatorios-hoy"
+                    >0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Recordatorios</h4>
+                  <span>Alertas del día</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── 4. CONTENIDO PRINCIPAL DEL DASHBOARD (2 Columnas) ── -->
+            <div class="recep-dashboard-layout">
+              <!-- Columna Izquierda: Agenda y Próximas Citas -->
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 22px;
+                  min-width: 0;
+                  width: 100%;
+                  max-width: 100%;
+                "
+              >
+                <!-- 4.1 AGENDA DE HOY -->
+                <div class="panel-card">
+                  <div class="panel-card-header">
+                    <div class="panel-card-header-left">
+                      <div
+                        class="recep-seal-vertical"
+                        title="予約"
+                        style="margin-bottom: 4px"
+                      >
+                        予約
+                      </div>
+                      <h2>Agenda de hoy</h2>
+                      <p class="panel-subtitle">
+                        Pacientes y consultas programadas para la jornada
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      onclick="
+                        cambiarSeccionRecepcionista('seccion-citas', event)
+                      "
+                    >
+                      Ver todas las citas →
+                    </button>
+                  </div>
+                  <div class="table-wrap">
+                    <table
+                      class="data-table"
+                      id="agenda-table"
+                      style="
+                        table-layout: fixed;
+                        width: 100%;
+                        min-width: 1150px;
+                      "
+                    >
+                      <thead>
+                        <tr>
+                          <th style="width: 85px">Hora</th>
+                          <th style="width: 210px">Mascota</th>
+                          <th style="width: 180px">Cliente / Tutor</th>
+                          <th style="width: 170px">Veterinario</th>
+                          <th style="width: 180px">Servicio</th>
+                          <th style="width: 125px">Estado</th>
+                          <th style="width: 200px; text-align: right">
+                            Acción
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody id="agenda-table-body">
+                        <tr>
+                          <td
+                            colspan="7"
+                            style="
+                              text-align: center;
+                              padding: 24px;
+                              color: var(--color-muted);
+                            "
+                          >
+                            Cargando agenda del día...
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 4.2 PRÓXIMAS CITAS PROGRAMADAS -->
+                <div class="panel-card">
+                  <div class="panel-card-header">
+                    <div class="panel-card-header-left">
+                      <div
+                        class="recep-seal-vertical"
+                        title="予定"
+                        style="margin-bottom: 4px"
+                      >
+                        予定
+                      </div>
+                      <h2>Próximas citas</h2>
+                      <p class="panel-subtitle">
+                        Próximas atenciones programadas
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      onclick="
+                        cambiarSeccionRecepcionista('seccion-agendar', event)
+                      "
+                    >
+                      + Agendar nueva cita
+                    </button>
+                  </div>
+                  <div class="table-wrap">
+                    <table
+                      class="data-table"
+                      id="proximas-table"
+                      style="table-layout: fixed; width: 100%; min-width: 915px"
+                    >
+                      <thead>
+                        <tr>
+                          <th style="width: 105px">Fecha</th>
+                          <th style="width: 85px">Hora</th>
+                          <th style="width: 220px">Mascota</th>
+                          <th style="width: 200px">Cliente / Tutor</th>
+                          <th style="width: 180px">Veterinario</th>
+                          <th style="width: 125px">Estado</th>
+                        </tr>
+                      </thead>
+                      <tbody id="proximas-table-body">
+                        <tr>
+                          <td
+                            colspan="6"
+                            style="
+                              text-align: center;
+                              padding: 24px;
+                              color: var(--color-muted);
+                            "
+                          >
+                            Cargando próximas citas...
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Columna Derecha: Pacientes Recientes & Recordatorios Importantes -->
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 22px;
+                  min-width: 0;
+                  width: 100%;
+                  max-width: 100%;
+                "
+              >
+                <!-- 4.3 PACIENTES RECIENTES -->
+                <div class="panel-card">
+                  <div class="panel-card-header">
+                    <div class="panel-card-header-left">
+                      <div
+                        class="recep-seal-vertical"
+                        title="患者"
+                        style="margin-bottom: 4px"
+                      >
+                        患者
+                      </div>
+                      <h2>Pacientes recientes</h2>
+                      <p class="panel-subtitle">Últimos pacientes atendidos</p>
+                    </div>
+                  </div>
+                  <div class="recep-recent-patients-list" id="dash-pacientes-recientes-list">
+                    <!-- Dinámico: Generado por renderizarPacientesRecientesDashboard() -->
+                  </div>
+                  <div
+                    style="
+                      padding-top: 10px;
+                      border-top: 1px solid var(--color-suna-light);
+                      text-align: right;
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm"
+                      style="color: var(--color-vermilion); font-weight: 700"
+                      onclick="
+                        cambiarSeccionRecepcionista('seccion-mascotas', event)
+                      "
+                    >
+                      Ver todos los pacientes →
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 4.4 RECORDATORIOS IMPORTANTES -->
+                <div class="panel-card">
+                  <div class="panel-card-header">
+                    <div class="panel-card-header-left">
+                      <div
+                        class="recep-seal-vertical"
+                        title="通知"
+                        style="margin-bottom: 4px"
+                      >
+                        通知
+                      </div>
+                      <h2>Recordatorios</h2>
+                      <p class="panel-subtitle">Avisos y controles de hoy</p>
+                    </div>
+                  </div>
+                  <div id="dash-recordatorios-list" style="display: flex; flex-direction: column; gap: 8px">
+                    <!-- Dinámico: Generado por renderizarRecordatoriosDashboard() -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── 5. SECCIÓN INFERIOR: ACCIONES RÁPIDAS (7 TARJETAS COMPACTAS) ── -->
+            <div class="panel-card" style="margin-top: 4px">
+              <div class="panel-card-header">
+                <div class="panel-card-header-left">
+                  <div
+                    class="recep-seal-vertical"
+                    title="操作"
+                    style="margin-bottom: 4px"
+                  >
+                    操作
+                  </div>
+                  <h2>Acciones rápidas</h2>
+                  <p class="panel-subtitle">
+                    Acciones frecuentes de recepción en Clínica Pet Land
+                  </p>
+                </div>
+              </div>
+              <div class="recep-quick-actions-7grid">
+                <!-- 1. Nueva Cita -->
+                <div
+                  class="recep-action-card"
+                  onclick="
+                    cambiarSeccionRecepcionista('seccion-agendar', event)
+                  "
+                  title="Agendar nueva cita médica"
+                >
+                  <div class="recep-action-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                  </div>
+                  <div class="recep-action-text">
+                    <strong>Nueva cita</strong>
+                    <span>Agendar atención</span>
+                  </div>
+                </div>
+
+                <!-- 2. Nuevo Cliente -->
+                <div
+                  class="recep-action-card"
+                  onclick="abrirModalNuevoCliente()"
+                  title="Registrar nuevo cliente/tutor"
+                >
+                  <div class="recep-action-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="8.5" cy="7" r="4" />
+                      <line x1="20" y1="8" x2="20" y2="14" />
+                      <line x1="23" y1="11" x2="17" y2="11" />
+                    </svg>
+                  </div>
+                  <div class="recep-action-text">
+                    <strong>Nuevo cliente</strong>
+                    <span>Registrar tutor</span>
+                  </div>
+                </div>
+
+                <!-- 3. Nueva Mascota -->
+                <div
+                  class="recep-action-card"
+                  onclick="
+                    cambiarSeccionRecepcionista('seccion-mascotas', event)
+                  "
+                  title="Añadir nueva mascota"
+                >
+                  <div class="recep-action-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="12" cy="13" r="4" />
+                      <path
+                        d="M7 6.5C7 5.12 5.88 4 4.5 4S2 5.12 2 6.5C2 7.88 3.12 9 4.5 9"
+                      />
+                      <path
+                        d="M19.5 4C18.12 4 17 5.12 17 6.5c0 1.38 1.12 2.5 2.5 2.5S22 7.88 22 6.5C22 5.12 20.88 4 19.5 4z"
+                      />
+                    </svg>
+                  </div>
+                  <div class="recep-action-text">
+                    <strong>Nueva mascota</strong>
+                    <span>Añadir paciente</span>
+                  </div>
+                </div>
+
+                <!-- 4. Registrar Pago -->
+                <div
+                  class="recep-action-card"
+                  onclick="abrirModalRegistrarPago()"
+                  title="Registrar pago y comprobante"
+                >
+                  <div class="recep-action-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <rect x="2" y="5" width="20" height="14" rx="2" />
+                      <line x1="2" y1="10" x2="22" y2="10" />
+                    </svg>
+                  </div>
+                  <div class="recep-action-text">
+                    <strong>Registrar pago</strong>
+                    <span>Ingreso y caja</span>
+                  </div>
+                </div>
+
+                <!-- 5. Recordatorio -->
+                <div
+                  class="recep-action-card"
+                  onclick="
+                    cambiarSeccionRecepcionista('seccion-recordatorios', event)
+                  "
+                  title="Gestionar recordatorios"
+                >
+                  <div class="recep-action-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                  </div>
+                  <div class="recep-action-text">
+                    <strong>Recordatorio</strong>
+                    <span>Aviso clínico</span>
+                  </div>
+                </div>
+
+                <!-- 6. Inventario -->
+                <div
+                  class="recep-action-card"
+                  onclick="
+                    cambiarSeccionRecepcionista('seccion-inventario', event)
+                  "
+                  title="Consultar inventario"
+                >
+                  <div class="recep-action-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                      />
+                    </svg>
+                  </div>
+                  <div class="recep-action-text">
+                    <strong>Inventario</strong>
+                    <span>Stock farmacia</span>
+                  </div>
+                </div>
+
+                <!-- 7. Reporte -->
+                <div
+                  class="recep-action-card"
+                  onclick="
+                    cambiarSeccionRecepcionista('seccion-reportes', event)
+                  "
+                  title="Ver reportes y estadísticas"
+                >
+                  <div class="recep-action-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <line x1="18" y1="20" x2="18" y2="10" />
+                      <line x1="12" y1="20" x2="12" y2="4" />
+                      <line x1="6" y1="20" x2="6" y2="14" />
+                    </svg>
+                  </div>
+                  <div class="recep-action-text">
+                    <strong>Reporte</strong>
+                    <span>Estadísticas</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 2: CITAS (Gestión Integral)
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-citas" class="panel-section">
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="予約">予約</div>
+                  <span class="panel-header-kicker"
+                    >GESTIÓN DE CITAS ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Gestión de Citas</h1>
+                <p class="panel-header-subtitle">
+                  Control integral de reservas, estados clínicos y
+                  reprogramaciones.
+                </p>
+                <div class="panel-header-divider"></div>
+                <div class="panel-header-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="
+                      cambiarSeccionRecepcionista('seccion-agendar', event)
+                    "
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    + Agendar nueva hora
+                  </button>
+                </div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <path
+                    d="M75 140 C100 128 125 132 150 128 C175 124 200 132 225 128 L280 140 Z"
+                    fill="#D8CDBB"
+                    fill-opacity="0.2"
+                  />
+                  <rect
+                    x="50"
+                    y="30"
+                    width="44"
+                    height="40"
+                    rx="4"
+                    stroke="#6F6961"
+                    stroke-width="1.2"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <line
+                    x1="50"
+                    y1="42"
+                    x2="94"
+                    y2="42"
+                    stroke="#6F6961"
+                    stroke-width="1.2"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60 M225 21 C200 7 175 11 150 23"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="210"
+                    cy="30"
+                    r="4"
+                    fill="#F2C9C1"
+                    fill-opacity="0.6"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <!-- Toolbar con Filtros Funcionales a 40px -->
+              <div class="toolbar">
+                <div class="toolbar-filters">
+                  <div class="search-input">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="citas-search-input"
+                      placeholder="Buscar por cliente, mascota o servicio..."
+                    />
+                  </div>
+                  <select class="select-filter" id="citas-estado-select">
+                    <option value="all">Todos los estados</option>
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Confirmada">Confirmada</option>
+                    <option value="En atención">En atención</option>
+                    <option value="Completada">Completada</option>
+                    <option value="Cancelada">Cancelada</option>
+                    <option value="Reprogramada">Reprogramada</option>
+                  </select>
+                  <select class="select-filter" id="citas-vet-select">
+                    <option value="all">Todos los veterinarios</option>
+                  </select>
+                  <input
+                    type="text"
+                    class="select-filter petland-date-input"
+                    id="citas-fecha-input"
+                    placeholder="AAAA-MM-DD"
+                    autocomplete="off"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    id="btn-limpiar-filtros-citas"
+                    onclick="limpiarFiltrosCitas()"
+                  >
+                    Limpiar filtros
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tabla de Citas con Ancho Fijo y Columnas Independientes -->
+              <div class="table-wrap">
+                <table
+                  class="data-table"
+                  id="citas-table"
+                  style="table-layout: fixed; width: 100%; min-width: 1220px"
+                >
+                  <thead>
+                    <tr>
+                      <th style="width: 96px">Fecha</th>
+                      <th style="width: 74px">Hora</th>
+                      <th style="width: 130px">Mascota</th>
+                      <th style="width: 170px">Cliente / Tutor</th>
+                      <th style="width: 170px">Veterinario</th>
+                      <th style="width: 190px">Servicio</th>
+                      <th style="width: 120px">Estado</th>
+                      <th style="width: 270px; text-align: center">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="citas-table-body">
+                    <tr>
+                      <td
+                        colspan="8"
+                        style="
+                          text-align: center;
+                          padding: 28px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Cargando citas...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 3: AGENDAR HORA (Formulario Integrado)
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-agendar" class="panel-section">
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="受付">受付</div>
+                  <span class="panel-header-kicker"
+                    >AGENDAR HORA ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Agendar Nueva Hora</h1>
+                <p class="panel-header-subtitle">
+                  Programa una nueva atención veterinaria para un cliente y su
+                  mascota.
+                </p>
+                <div class="panel-header-divider"></div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="60"
+                    r="45"
+                    fill="#C63C32"
+                    fill-opacity="0.16"
+                  />
+                  <rect
+                    x="60"
+                    y="35"
+                    width="46"
+                    height="42"
+                    rx="4"
+                    stroke="#6F6961"
+                    stroke-width="1.4"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <line
+                    x1="60"
+                    y1="48"
+                    x2="106"
+                    y2="48"
+                    stroke="#6F6961"
+                    stroke-width="1.4"
+                    opacity="0.4"
+                  />
+                  <line
+                    x1="83"
+                    y1="58"
+                    x2="83"
+                    y2="70"
+                    stroke="#C63C32"
+                    stroke-width="1.5"
+                    opacity="0.6"
+                  />
+                  <line
+                    x1="77"
+                    y1="64"
+                    x2="89"
+                    y2="64"
+                    stroke="#C63C32"
+                    stroke-width="1.5"
+                    opacity="0.6"
+                  />
+                  <path
+                    d="M280 15 C230 25 180 40 140 70"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="140"
+                    cy="70"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="165"
+                    cy="55"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="195"
+                    cy="38"
+                    r="4"
+                    fill="#F2C9C1"
+                    fill-opacity="0.6"
+                  />
+                  <circle
+                    cx="225"
+                    cy="25"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <form id="form-agendar-cita">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="ag-cliente">Cliente / Tutor</label>
+                    <select id="ag-cliente" class="form-control" required>
+                      <option value="">Seleccione cliente...</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="ag-mascota">Mascota</label>
+                    <select id="ag-mascota" class="form-control" required>
+                      <option value="">Seleccione mascota...</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="ag-vet">Médico Veterinario</label>
+                    <select id="ag-vet" class="form-control" required>
+                      <option value="">
+                        Seleccione profesional disponible...
+                      </option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="ag-servicio">Servicio Clínico</label>
+                    <select id="ag-servicio" class="form-control" required>
+                      <option value="">Seleccione servicio...</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="ag-fecha">Fecha de Atención</label>
+                    <div class="petland-datepicker-wrap" id="wrap-ag-fecha">
+                      <div class="petland-control-wrap">
+                        <input
+                          type="text"
+                          id="ag-fecha"
+                          class="form-control"
+                          placeholder="AAAA-MM-DD"
+                          autocomplete="off"
+                          required
+                          readonly
+                        />
+                        <span class="petland-control-icon" aria-hidden="true">
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="18"
+                            height="18"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <rect
+                              x="3"
+                              y="4"
+                              width="18"
+                              height="18"
+                              rx="2"
+                              ry="2"
+                            ></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="ag-hora">Hora de Atención</label>
+                    <div class="petland-timepicker-wrap" id="wrap-ag-hora">
+                      <div class="petland-control-wrap">
+                        <input
+                          type="text"
+                          id="ag-hora"
+                          class="form-control"
+                          placeholder="HH:MM"
+                          autocomplete="off"
+                          required
+                          readonly
+                        />
+                        <span class="petland-control-icon" aria-hidden="true">
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="18"
+                            height="18"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group full-width">
+                    <label for="ag-motivo">Motivo de Consulta</label>
+                    <input
+                      type="text"
+                      id="ag-motivo"
+                      class="form-control"
+                      maxlength="255"
+                      placeholder="Ej: Control de rutina, vacunación anual o decaimiento general"
+                      required
+                    />
+                  </div>
+                  <div class="form-group full-width">
+                    <label for="ag-obs"
+                      >Observaciones y Antecedentes Adicionales</label
+                    >
+                    <textarea
+                      id="ag-obs"
+                      class="form-control"
+                      rows="2"
+                      placeholder="Notas relevantes sobre síntomas, requerimientos o indicaciones previas..."
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div
+                  id="agendar-feedback-msg"
+                  style="
+                    display: none;
+                    margin-top: 16px;
+                    padding: 12px 16px;
+                    border-radius: var(--radius-sm);
+                    font-size: 13px;
+                    font-weight: 600;
+                  "
+                ></div>
+
+                <div class="form-actions" style="margin-top: 20px">
+                  <button
+                    type="submit"
+                    class="btn btn-primary"
+                    id="btn-submit-agendar"
+                  >
+                    Agendar cita médica
+                  </button>
+                  <button
+                    type="reset"
+                    class="btn btn-ghost"
+                    onclick="resetFormAgendar()"
+                  >
+                    Limpiar formulario
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 4: CLIENTES / TUTORES
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-clientes" class="panel-section">
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="顧客">顧客</div>
+                  <span class="panel-header-kicker"
+                    >DIRECTORIO DE TUTORES ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Clientes y Tutores</h1>
+                <p class="panel-header-subtitle">
+                  Directorio de tutores registrados y sus datos de contacto.
+                </p>
+                <div class="panel-header-divider"></div>
+                <div class="panel-header-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="abrirModalNuevoCliente()"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    + Nuevo cliente
+                  </button>
+                </div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="70"
+                    cy="45"
+                    r="7"
+                    stroke="#6F6961"
+                    stroke-width="1.2"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M58 68 C58 58 64 55 70 55 C76 55 82 58 82 68"
+                    stroke="#6F6961"
+                    stroke-width="1.2"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <circle
+                    cx="90"
+                    cy="48"
+                    r="6"
+                    stroke="#6F6961"
+                    stroke-width="1.2"
+                    fill="none"
+                    opacity="0.35"
+                  />
+                  <path
+                    d="M80 68 C80 60 85 57 90 57 C95 57 100 60 100 68"
+                    stroke="#6F6961"
+                    stroke-width="1.2"
+                    fill="none"
+                    opacity="0.35"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60 M225 21 C200 7 175 11 150 23"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <!-- Toolbar con Buscador y Filtro de Estado -->
+              <div class="toolbar">
+                <div class="toolbar-filters">
+                  <div class="search-input">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="clientes-search-input"
+                      placeholder="Buscar por nombre, RUT, correo o teléfono..."
+                    />
+                  </div>
+                  <select
+                    class="select-filter"
+                    id="clientes-estado-select"
+                    aria-label="Filtrar por estado"
+                  >
+                    <option value="all">Todos los estados</option>
+                    <option value="activo">Activos</option>
+                    <option value="inactivo">Inactivos</option>
+                  </select>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    id="btn-limpiar-filtros-clientes"
+                    onclick="limpiarFiltrosClientes()"
+                  >
+                    Limpiar filtros
+                  </button>
+                </div>
+                <div
+                  class="toolbar-stats"
+                  style="display: flex; align-items: center"
+                >
+                  <span
+                    id="clientes-count-badge"
+                    class="badge"
+                    style="
+                      background: var(--color-washi-light, #f6f3eb);
+                      color: var(--color-sumi, #2c2523);
+                      border: 1px solid var(--color-suna-light, #e2ded5);
+                      height: 28px;
+                      padding: 0 12px;
+                      font-size: 0.75rem;
+                      font-weight: 600;
+                    "
+                  >
+                    -- clientes
+                  </span>
+                </div>
+              </div>
+
+              <!-- Tabla de Clientes con Anchos Reales y Separación Física -->
+              <div class="table-wrap">
+                <table
+                  class="data-table"
+                  id="clientes-table"
+                  style="table-layout: fixed; width: 100%; min-width: 1380px"
+                >
+                  <thead>
+                    <tr>
+                      <th style="width: 220px">Nombre Completo</th>
+                      <th style="width: 120px">RUT</th>
+                      <th style="width: 280px">Correo</th>
+                      <th style="width: 150px">Teléfono</th>
+                      <th style="width: 150px">Mascotas Asociadas</th>
+                      <th style="width: 110px">Estado</th>
+                      <th style="width: 350px; text-align: right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clientes-table-body">
+                    <tr>
+                      <td
+                        colspan="7"
+                        style="
+                          text-align: center;
+                          padding: 28px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Cargando clientes...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 5: MASCOTAS (Catálogo Veterinario)
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-mascotas" class="panel-section">
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="患者">患者</div>
+                  <span class="panel-header-kicker"
+                    >CATÁLOGO DE PACIENTES ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Catálogo de Mascotas</h1>
+                <p class="panel-header-subtitle">
+                  Registro de pacientes, especies, razas y tutores responsables.
+                </p>
+                <div class="panel-header-divider"></div>
+                <div class="panel-header-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="abrirModalNuevaMascota()"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    + Nueva mascota
+                  </button>
+                </div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="75"
+                    cy="55"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.3"
+                  />
+                  <circle
+                    cx="68"
+                    cy="46"
+                    r="2"
+                    fill="#C63C32"
+                    fill-opacity="0.3"
+                  />
+                  <circle
+                    cx="75"
+                    cy="43"
+                    r="2"
+                    fill="#C63C32"
+                    fill-opacity="0.3"
+                  />
+                  <circle
+                    cx="82"
+                    cy="46"
+                    r="2"
+                    fill="#C63C32"
+                    fill-opacity="0.3"
+                  />
+                  <circle
+                    cx="95"
+                    cy="42"
+                    r="3.5"
+                    fill="#6F6961"
+                    fill-opacity="0.3"
+                  />
+                  <circle
+                    cx="89"
+                    cy="34"
+                    r="1.8"
+                    fill="#6F6961"
+                    fill-opacity="0.3"
+                  />
+                  <circle
+                    cx="95"
+                    cy="31"
+                    r="1.8"
+                    fill="#6F6961"
+                    fill-opacity="0.3"
+                  />
+                  <circle
+                    cx="101"
+                    cy="34"
+                    r="1.8"
+                    fill="#6F6961"
+                    fill-opacity="0.3"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <!-- Toolbar con Buscador y Filtros -->
+              <div class="toolbar">
+                <div class="toolbar-filters">
+                  <div class="search-input">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="mascotas-search-input"
+                      placeholder="Buscar por nombre, especie, raza o tutor..."
+                    />
+                  </div>
+                  <select
+                    class="select-filter"
+                    id="mascotas-estado-select"
+                    aria-label="Filtrar por estado"
+                  >
+                    <option value="all">Todos los estados</option>
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
+                  </select>
+                  <select
+                    class="select-filter"
+                    id="mascotas-especie-select"
+                    aria-label="Filtrar por especie"
+                  >
+                    <option value="all">Todas las especies</option>
+                    <option value="Canino">Canino</option>
+                    <option value="Felino">Felino</option>
+                  </select>
+                  <select
+                    class="select-filter"
+                    id="mascotas-sexo-select"
+                    aria-label="Filtrar por sexo"
+                  >
+                    <option value="all">Todos</option>
+                    <option value="Macho">Macho</option>
+                    <option value="Hembra">Hembra</option>
+                  </select>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    id="btn-limpiar-filtros-mascotas"
+                    onclick="limpiarFiltrosMascotas()"
+                  >
+                    Limpiar filtros
+                  </button>
+                </div>
+                <div
+                  class="toolbar-stats"
+                  style="display: flex; align-items: center"
+                >
+                  <span
+                    id="mascotas-count-badge"
+                    class="badge"
+                    style="
+                      background: var(--color-washi-light, #f6f3eb);
+                      color: var(--color-sumi, #2c2523);
+                      border: 1px solid var(--color-suna-light, #e2ded5);
+                      height: 28px;
+                      padding: 0 12px;
+                      font-size: 0.75rem;
+                      font-weight: 600;
+                    "
+                  >
+                    -- pacientes
+                  </span>
+                </div>
+              </div>
+
+              <!-- Tabla de Mascotas con Anchos Reales y Separación Física -->
+              <div class="table-wrap">
+                <table
+                  class="data-table"
+                  id="mascotas-table"
+                  style="table-layout: fixed; width: 100%; min-width: 1330px"
+                >
+                  <thead>
+                    <tr>
+                      <th style="width: 220px">Mascota</th>
+                      <th style="width: 110px">Especie</th>
+                      <th style="width: 140px">Raza</th>
+                      <th style="width: 90px">Sexo</th>
+                      <th style="width: 200px">Tutor Responsable</th>
+                      <th style="width: 140px">Última Atención</th>
+                      <th style="width: 110px">Estado</th>
+                      <th style="width: 320px; text-align: right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mascotas-table-body">
+                    <tr>
+                      <td
+                        colspan="8"
+                        style="
+                          text-align: center;
+                          padding: 28px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Cargando mascotas...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 6: SERVICIOS CLÍNICOS
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-servicios" class="panel-section">
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="診療">診療</div>
+                  <span class="panel-header-kicker"
+                    >PRESTACIONES CLÍNICAS ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Servicios Veterinarios</h1>
+                <p class="panel-header-subtitle">
+                  Prestaciones clínicas disponibles en Clínica Veterinaria Pet
+                  Land.
+                </p>
+                <div class="panel-header-divider"></div>
+                <div class="panel-header-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="btn-nuevo-servicio-recep"
+                    onclick="abrirModalNuevoServicio()"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    + Nuevo servicio
+                  </button>
+                </div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <path
+                    d="M40 55 H55 L62 40 L70 65 L78 48 L84 55 H100"
+                    stroke="#C63C32"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    opacity="0.5"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="210"
+                    cy="30"
+                    r="4"
+                    fill="#F2C9C1"
+                    fill-opacity="0.6"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Barra de herramientas: Búsqueda y Filtros de Servicios -->
+            <div class="panel-card" style="margin-bottom: var(--space-5, 20px)">
+              <div class="toolbar">
+                <div class="toolbar-filters">
+                  <div class="search-input">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="servicios-search-input"
+                      placeholder="Buscar por nombre o descripción..."
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
+                  <select
+                    class="select-filter"
+                    id="servicios-estado-select"
+                    aria-label="Filtrar por estado"
+                  >
+                    <option value="all">Todos los estados</option>
+                    <option value="activo">Activos</option>
+                    <option value="inactivo">Inactivos</option>
+                  </select>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    id="btn-limpiar-filtros-servicios"
+                    onclick="limpiarFiltrosServicios()"
+                  >
+                    Limpiar filtros
+                  </button>
+                </div>
+                <div
+                  class="toolbar-stats"
+                  style="display: flex; align-items: center"
+                >
+                  <span
+                    id="servicios-count-badge"
+                    class="badge"
+                    style="
+                      background: var(--color-washi-light, #f6f3eb);
+                      color: var(--color-sumi, #2c2523);
+                      border: 1px solid var(--color-suna-light, #e2ded5);
+                      height: 28px;
+                      padding: 0 12px;
+                      font-size: 0.75rem;
+                      font-weight: 600;
+                    "
+                    >0 servicios</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="services-grid" id="recepcion-servicios-grid">
+              <div
+                style="
+                  grid-column: 1 / -1;
+                  text-align: center;
+                  padding: 36px;
+                  color: var(--color-muted);
+                "
+              >
+                Cargando servicios clínicos...
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 7: PAGOS Y CAJA (Rediseño y Aislamiento de Columnas)
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-pagos" class="panel-section">
+            <!-- 1. Encabezado Editorial Superior con Sello Hanko y Arte Japonés -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="会計">会計</div>
+                  <span class="panel-header-kicker"
+                    >LIBRO DE CAJA ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Pagos y Libro de Caja</h1>
+                <p class="panel-header-subtitle">
+                  Control de ingresos, recaudación y estados de pago.
+                </p>
+                <div class="panel-header-divider"></div>
+                <div class="panel-header-actions">
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="abrirModalRegistrarPago()"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    + Registrar pago
+                  </button>
+                </div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="75"
+                    cy="52"
+                    r="16"
+                    stroke="#B28A4A"
+                    stroke-width="1.3"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <rect
+                    x="68"
+                    y="45"
+                    width="14"
+                    height="14"
+                    stroke="#B28A4A"
+                    stroke-width="1.1"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- 2. KPIs de Caja Equilibrados (3 Tarjetas Shiro) -->
+            <div class="recep-kpi-3grid">
+              <!-- KPI 1: Pagos del Día -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">HOY</span>
+                  <div class="recep-kpi-icon" style="color: var(--color-koke)">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <rect x="2" y="5" width="20" height="14" rx="2" />
+                      <line x1="2" y1="10" x2="22" y2="10" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span
+                    class="recep-kpi-number"
+                    id="kpi-pagos-dia"
+                    style="color: var(--color-koke)"
+                    >$0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Pagos del día</h4>
+                  <span>Ingresos recaudados en la jornada</span>
+                </div>
+              </div>
+
+              <!-- KPI 2: Pagos Pendientes -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">PEND</span>
+                  <div class="recep-kpi-icon" style="color: var(--color-gold)">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span
+                    class="recep-kpi-number"
+                    id="kpi-pagos-pendientes-sec"
+                    style="color: var(--color-gold)"
+                    >0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Pagos pendientes</h4>
+                  <span>Cuentas clínicas por regularizar</span>
+                </div>
+              </div>
+
+              <!-- KPI 3: Total Recaudado -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">TOTAL</span>
+                  <div
+                    class="recep-kpi-icon"
+                    style="color: var(--color-vermilion)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <line x1="12" y1="1" x2="12" y2="23" />
+                      <path
+                        d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span
+                    class="recep-kpi-number"
+                    id="kpi-total-recaudado"
+                    style="color: var(--color-vermilion)"
+                    >$0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Total acumulado</h4>
+                  <span>Balance consolidado de caja</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Tarjeta Shiro con Toolbar y Tabla de Pagos -->
+            <div class="panel-card">
+              <!-- Barra de Filtros Encapsulada a 40px -->
+              <div class="toolbar">
+                <div class="toolbar-filters">
+                  <div class="search-input">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="pagos-search-input"
+                      placeholder="Buscar por comprobante, cliente, mascota o servicio..."
+                    />
+                  </div>
+                  <select
+                    class="select-filter"
+                    id="pagos-estado-select"
+                  >
+                    <option value="all">Todos los estados</option>
+                    <option value="Pagado">Pagado</option>
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Anulado">Anulado</option>
+                  </select>
+                  <select
+                    class="select-filter"
+                    id="pagos-metodo-select"
+                  >
+                    <option value="all">Todos los métodos</option>
+                    <option value="Tarjeta">Tarjeta</option>
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Transferencia">Transferencia</option>
+                  </select>
+                  <input
+                    type="text"
+                    class="select-filter petland-date-input"
+                    id="pagos-fecha-input"
+                    placeholder="AAAA-MM-DD"
+                    autocomplete="off"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    id="btn-limpiar-filtros-pagos"
+                    onclick="limpiarFiltrosPagos()"
+                  >
+                    Limpiar filtros
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tabla de Pagos Estructurada y No Comprimida -->
+              <div class="table-wrap">
+                <table
+                  class="data-table"
+                  id="pagos-table"
+                  style="table-layout: fixed; width: 100%; min-width: 1240px"
+                >
+                  <thead>
+                    <tr>
+                      <th style="width: 110px">Fecha</th>
+                      <th style="width: 200px">Cliente / Tutor</th>
+                      <th style="width: 180px">Mascota</th>
+                      <th style="width: 200px">Servicio</th>
+                      <th style="width: 130px">Monto</th>
+                      <th style="width: 150px">Método de Pago</th>
+                      <th style="width: 120px">Estado</th>
+                      <th style="width: 150px; text-align: right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pagos-table-body">
+                    <tr>
+                      <td
+                        colspan="8"
+                        style="
+                          text-align: center;
+                          padding: 28px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Cargando pagos...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 8: DISPONIBILIDAD DE PROFESIONALES
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-disponibilidad" class="panel-section">
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="時間">時間</div>
+                  <span class="panel-header-kicker"
+                    >HORARIOS Y BLOQUES ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Disponibilidad de Horarios</h1>
+                <p class="panel-header-subtitle">
+                  Gestiona los bloques disponibles de los profesionales
+                  veterinarios.
+                </p>
+                <div class="panel-header-divider"></div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="75"
+                    cy="50"
+                    r="16"
+                    stroke="#6F6961"
+                    stroke-width="1.3"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <polyline
+                    points="75 40 75 50 82 54"
+                    stroke="#6F6961"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M50 78 C50 70 58 64 66 64 C74 64 82 70 82 78"
+                    stroke="#D8CDBB"
+                    stroke-width="1.2"
+                    fill="none"
+                    opacity="0.5"
+                  />
+                  <path
+                    d="M66 78 C66 70 74 64 82 64 C90 64 98 70 98 78"
+                    stroke="#D8CDBB"
+                    stroke-width="1.2"
+                    fill="none"
+                    opacity="0.5"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <!-- Toolbar de Disponibilidad a 40px con Navegación Rápida -->
+              <div class="toolbar" id="toolbar-disponibilidad">
+                <div class="toolbar-filters">
+                  <select class="select-filter" id="disp-vet-select">
+                    <option value="all">Todos los veterinarios</option>
+                  </select>
+
+                  <!-- Controles de Navegación Rápida de Fecha -->
+                  <div class="disp-date-nav-group" role="group" aria-label="Navegación de fechas">
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm disp-nav-btn"
+                      id="btn-disp-prev-dia"
+                      onclick="navegarFechaDisponibilidad(-1)"
+                      title="Ver día anterior"
+                    >
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                      </svg>
+                      <span>Anterior</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm disp-nav-btn disp-nav-btn-hoy"
+                      id="btn-disp-hoy"
+                      onclick="irAHoyDisponibilidad()"
+                      title="Ir al día de hoy"
+                    >
+                      Hoy
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm disp-nav-btn"
+                      id="btn-disp-next-dia"
+                      onclick="navegarFechaDisponibilidad(1)"
+                      title="Ver día siguiente"
+                    >
+                      <span>Siguiente</span>
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                      </svg>
+                    </button>
+
+                    <input
+                      type="text"
+                      class="select-filter input-filter disp-date-input petland-date-input"
+                      id="disp-fecha-input"
+                      placeholder="AAAA-MM-DD"
+                      autocomplete="off"
+                      title="Seleccionar fecha específica"
+                    />
+                  </div>
+
+                  <!-- Indicador de fecha y día actual -->
+                  <div class="disp-date-display" id="disp-date-display">
+                    <span class="disp-day-name" id="disp-day-name">--</span>
+                    <span class="disp-day-date" id="disp-day-date">--</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    id="btn-limpiar-filtros-disp"
+                    onclick="limpiarFiltrosDisponibilidad()"
+                  >
+                    Limpiar filtros
+                  </button>
+                </div>
+              </div>
+
+              <!-- Contenedor con altura y posición estable para evitar saltos verticales -->
+              <div class="disp-content-wrapper" id="disp-content-wrapper">
+                <!-- Indicador de carga discreto superpuesto (no empuja el contenido) -->
+                <div
+                  id="disp-discrete-loader"
+                  class="disp-discrete-loader-pill"
+                  style="display: none;"
+                  aria-live="polite"
+                >
+                  <span class="disp-spinner-mini"></span> Actualizando disponibilidad...
+                </div>
+
+                <!-- Grid de Bloques de Horarios Japoneses -->
+                <div id="disp-grid-container" class="schedule-grid">
+                  <div
+                    style="
+                      grid-column: 1/-1;
+                      text-align: center;
+                      padding: 36px 16px;
+                      color: var(--color-muted);
+                    "
+                  >
+                    Cargando disponibilidad de horarios...
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 9: RECORDATORIOS Y NOTIFICACIONES
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-recordatorios" class="panel-section">
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="通知">通知</div>
+                  <span class="panel-header-kicker"
+                    >AVISOS Y SEGUIMIENTO ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">
+                  Recordatorios y Notificaciones
+                </h1>
+                <p class="panel-header-subtitle">
+                  Gestiona avisos y seguimientos pendientes para los tutores.
+                </p>
+                <div class="panel-header-divider"></div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <path
+                    d="M75 38 C68 38 64 44 64 52 L60 58 H90 L86 52 C86 44 82 38 75 38 Z"
+                    stroke="#6F6961"
+                    stroke-width="1.3"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M72 61 C72 63 73.5 64 75 64 C76.5 64 78 63 78 61"
+                    stroke="#6F6961"
+                    stroke-width="1.3"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Barra de herramientas: Búsqueda y Filtros de Recordatorios -->
+            <div class="panel-card recordatorios-toolbar-card">
+              <!-- Fila 1: Buscador amplio + Contador de resultados -->
+              <div class="rec-toolbar-row-top">
+                <div class="search-input rec-search-wrapper">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    type="text"
+                    id="recordatorios-search-input"
+                    placeholder="Buscar por mascota, tutor, teléfono o servicio..."
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </div>
+                <div class="rec-toolbar-stats">
+                  <span
+                    class="badge badge-info rec-count-badge"
+                    id="recordatorios-count-badge"
+                    >0 recordatorios</span
+                  >
+                </div>
+              </div>
+
+              <!-- Fila 2: Selectores agrupados + Limpieza de filtros -->
+              <div class="rec-toolbar-row-bottom">
+                <div class="rec-select-group">
+                  <div class="rec-filter-control">
+                    <label for="recordatorios-tipo-select" class="rec-filter-label">Tipo</label>
+                    <select
+                      class="select-filter rec-filter-select"
+                      id="recordatorios-tipo-select"
+                      aria-label="Filtrar por tipo"
+                    >
+                      <option value="all">Todos los tipos</option>
+                      <option value="citas">Citas y controles</option>
+                      <option value="vacunas">Vacunas y desparasitaciones</option>
+                      <option value="tratamientos">Tratamientos en curso</option>
+                    </select>
+                  </div>
+
+                  <div class="rec-filter-control">
+                    <label for="recordatorios-urgencia-select" class="rec-filter-label">Urgencia</label>
+                    <select
+                      class="select-filter rec-filter-select"
+                      id="recordatorios-urgencia-select"
+                      aria-label="Filtrar por urgencia"
+                    >
+                      <option value="all">Todas las urgencias</option>
+                      <option value="hoy">Hoy</option>
+                      <option value="manana">Mañana (24h)</option>
+                      <option value="proximo">Próximos días</option>
+                      <option value="vencido">Vencidos / Pendientes</option>
+                    </select>
+                  </div>
+
+                  <div class="rec-filter-control">
+                    <label for="recordatorios-dias-select" class="rec-filter-label">Periodo</label>
+                    <select
+                      class="select-filter rec-filter-select"
+                      id="recordatorios-dias-select"
+                      aria-label="Ventana temporal"
+                    >
+                      <option value="7">Próximos 7 días</option>
+                      <option value="15" selected>Próximos 15 días</option>
+                      <option value="30">Próximos 30 días</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="rec-toolbar-actions">
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm rec-btn-clear"
+                    id="btn-limpiar-filtros-recordatorios"
+                    onclick="limpiarFiltrosRecordatorios()"
+                    title="Restablecer todos los filtros"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    <span>Limpiar filtros</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grilla Dinámica de Recordatorios -->
+            <div class="cards-grid-2col" id="recepcion-recordatorios-grid">
+              <div
+                style="
+                  grid-column: 1 / -1;
+                  text-align: center;
+                  padding: 36px;
+                  color: var(--color-muted);
+                "
+              >
+                Cargando recordatorios y avisos clínicos...
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 10: MENSAJERÍA DIRECTA
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-mensajeria" class="panel-section">
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="伝言">伝言</div>
+                  <span class="panel-header-kicker"
+                    >COMUNICACIÓN OFICIAL ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Plantillas Rápidas de Mensajería</h1>
+                <p class="panel-header-subtitle">
+                  Selecciona una plantilla clínica oficial, personaliza los datos
+                  específicos y cópiala con un clic para enviarla por WhatsApp o correo.
+                </p>
+                <div class="panel-header-divider"></div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <path
+                    d="M60 40 H84 C88 40 91 43 91 47 V57 C91 61 88 64 84 64 H72 L64 70 V64 H60 C56 64 53 61 53 57 V47 C53 43 56 40 60 40 Z"
+                    stroke="#6F6961"
+                    stroke-width="1.3"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-header" style="margin-bottom: 16px;">
+                <div class="panel-card-header-left">
+                  <h2>Centro de Redacción y Copiado Rápido</h2>
+                  <p class="panel-subtitle">
+                    Modifica libremente los campos entre corchetes <code>[...]</code> antes de copiar el texto al portapapeles.
+                  </p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="plantilla-select">Tipo de Plantilla Oficial</label>
+                  <select id="plantilla-select" class="form-control" onchange="cambiarPlantillaMensaje(this.value)">
+                    <option value="confirmacion_cita">1. Confirmación de Cita Médica</option>
+                    <option value="recordatorio_24h">2. Recordatorio 24 Horas Antes</option>
+                    <option value="retiro_farmacia">3. Aviso de Retiro de Medicamentos</option>
+                    <option value="alta_paciente">4. Paciente Listo para Alta / Retiro</option>
+                    <option value="presupuesto_emitido">5. Presupuesto Clínico Emitido</option>
+                    <option value="control_seguimiento">6. Control y Seguimiento Post-Consulta</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="plantilla-canal">Canal Recomendado</label>
+                  <select id="plantilla-canal" class="form-control" onchange="actualizarCanalSugerido(this.value)">
+                    <option value="whatsapp">WhatsApp Oficial Pet Land (+56 9 8765 4321)</option>
+                    <option value="email">Correo Electrónico (contacto@petland.cl)</option>
+                  </select>
+                </div>
+                <div class="form-group full-width">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <label for="plantilla-texto" style="margin-bottom: 0;">Cuerpo del Mensaje (Editable)</label>
+                    <span style="font-size: 11px; color: var(--color-muted); font-weight: 600;">Personaliza el texto antes de copiar</span>
+                  </div>
+                  <textarea id="plantilla-texto" class="form-control" rows="6" placeholder="Escribe o personaliza el mensaje antes de copiar..."></textarea>
+                </div>
+              </div>
+
+              <div id="plantilla-feedback-msg" class="plantilla-feedback" style="display: none;" role="status" aria-live="polite"></div>
+
+              <div class="form-actions" style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  id="btn-copiar-plantilla"
+                  onclick="copiarPlantillaAlPortapapeles()"
+                  title="Copiar texto al portapapeles de tu equipo"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    style="margin-right: 6px;"
+                  >
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  Copiar plantilla
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline"
+                  id="btn-restaurar-plantilla"
+                  onclick="restaurarPlantillaOriginal()"
+                  title="Restaurar el texto base de esta plantilla"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    style="margin-right: 6px;"
+                  >
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  Restaurar original
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 11: INVENTARIO (Rediseño Visual y Estructural Completo)
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-inventario" class="panel-section">
+            <!-- 1. Encabezado Editorial Superior con Sello Hanko y Arte Japonés -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="在庫">在庫</div>
+                  <span class="panel-header-kicker"
+                    >CONTROL DE FARMACIA ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">
+                  Inventario de Farmacia e Insumos
+                </h1>
+                <p class="panel-header-subtitle">
+                  Control de stock de medicamentos, vacunas e insumos clínicos.
+                </p>
+                <div class="panel-header-divider"></div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <path
+                    d="M75 38 L95 48 L75 58 L55 48 Z"
+                    stroke="#6F6961"
+                    stroke-width="1.3"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M55 48 V65 L75 75 V58"
+                    stroke="#6F6961"
+                    stroke-width="1.3"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M95 48 V65 L75 75"
+                    stroke="#6F6961"
+                    stroke-width="1.3"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- 2. Grilla de 3 KPIs Reales de Inventario -->
+            <div class="recep-kpi-3grid inv-kpi-grid">
+              <!-- KPI 1: Productos en Stock -->
+              <div class="recep-kpi-card inv-kpi-card inv-card-stock">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num inv-kpi-badge-stock">STOCK OK</span>
+                  <div class="recep-kpi-icon inv-icon-stock">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                      />
+                      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                      <line x1="12" y1="22.08" x2="12" y2="12" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span
+                    class="recep-kpi-number inv-kpi-num-stock"
+                    id="kpi-inv-stock"
+                    >0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Productos en stock</h4>
+                  <span>Unidades disponibles en farmacia</span>
+                </div>
+              </div>
+
+              <!-- KPI 2: Stock Bajo -->
+              <div class="recep-kpi-card inv-kpi-card inv-card-bajo">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num inv-kpi-badge-bajo">ALERTA</span>
+                  <div class="recep-kpi-icon inv-icon-bajo">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+                      />
+                      <line x1="12" y1="9" x2="12" y2="13" />
+                      <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span
+                    class="recep-kpi-number inv-kpi-num-bajo"
+                    id="kpi-inv-bajo"
+                    >0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Stock bajo</h4>
+                  <span>Insumos bajo el nivel mínimo</span>
+                </div>
+              </div>
+
+              <!-- KPI 3: Agotados -->
+              <div class="recep-kpi-card inv-kpi-card inv-card-agotado">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num inv-kpi-badge-agotado">CRÍTICO</span>
+                  <div class="recep-kpi-icon inv-icon-agotado">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="15" y1="9" x2="9" y2="15" />
+                      <line x1="9" y1="9" x2="15" y2="15" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span
+                    class="recep-kpi-number inv-kpi-num-agotado"
+                    id="kpi-inv-agotado"
+                    >0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Agotados</h4>
+                  <span>Productos sin stock para reposición</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2.5. Tarjeta de Mercadería Pendiente de Recepción (Solicitudes Aprobadas) -->
+            <div
+              class="panel-card inv-pending-card"
+              id="card-solicitudes-aprobadas"
+              style="margin-bottom: 24px; display: none"
+            >
+              <div class="inv-pending-header">
+                <div class="inv-pending-title-group">
+                  <div class="inv-pending-icon-box" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                      />
+                      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                      <line x1="12" y1="22.08" x2="12" y2="12" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="inv-pending-title">
+                      Mercadería Pendiente de Recepción
+                    </h3>
+                    <span class="inv-pending-subtitle"
+                      >Solicitudes aprobadas por administración listas para
+                      ingreso físico y asignación de lote</span
+                    >
+                  </div>
+                </div>
+                <span
+                  class="badge badge-stock-normal inv-pending-badge"
+                  id="badge-total-aprobadas"
+                  >0 pendientes</span
+                >
+              </div>
+
+              <div class="table-wrap">
+                <table
+                  class="data-table inv-subtable"
+                  id="tabla-solicitudes-aprobadas"
+                >
+                  <thead>
+                    <tr>
+                      <th class="th-folio">Folio</th>
+                      <th class="th-producto">Producto / Fármaco</th>
+                      <th class="th-cant">Cantidad</th>
+                      <th class="th-prioridad">Prioridad</th>
+                      <th class="th-solicitante">Solicitante</th>
+                      <th class="th-fecha">Fecha</th>
+                      <th class="th-estado">Estado</th>
+                      <th class="th-accion" style="text-align: right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="solicitudes-aprobadas-table-body">
+                    <tr>
+                      <td
+                        colspan="8"
+                        style="
+                          text-align: center;
+                          padding: 24px;
+                          color: var(--color-muted);
+                        "
+                      >
+                        Consultando solicitudes aprobadas...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 3. Tarjeta Shiro con Toolbar y Tabla de Inventario -->
+            <div class="panel-card inv-main-card">
+              <!-- Toolbar con Buscador y Filtros -->
+              <div class="toolbar inv-toolbar">
+                <div class="toolbar-filters inv-toolbar-filters">
+                  <div class="search-input inv-search-input-box">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="inventario-search-input"
+                      placeholder="Buscar por nombre, SKU, código o descripción..."
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
+                  <select class="select-filter inv-select" id="inventario-cat-select" aria-label="Filtrar por categoría">
+                    <option value="all">Todas las categorías</option>
+                    <option value="Vacunas">Vacunas e Inmunizaciones</option>
+                    <option value="Antiparasitarios">Antiparasitarios</option>
+                    <option value="Farmacos">Antibióticos y Fármacos</option>
+                    <option value="Insumos">Insumos y Curaciones</option>
+                    <option value="Alimentos">Alimentos y Suplementos</option>
+                  </select>
+                  <select class="select-filter inv-select" id="inventario-estado-select" aria-label="Filtrar por estado de stock">
+                    <option value="all">Todos los estados</option>
+                    <option value="Normal">Stock Normal</option>
+                    <option value="Bajo">Stock Bajo</option>
+                    <option value="Agotado">Agotado</option>
+                  </select>
+                  <button
+                    type="button"
+                    class="btn btn-outline inv-btn-clear"
+                    id="btn-limpiar-filtros-inv"
+                    onclick="limpiarFiltrosInventario()"
+                    title="Restablecer filtros de inventario"
+                  >
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    <span>Limpiar filtros</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary inv-btn-nueva-solicitud"
+                    id="btn-nueva-solicitud-inv"
+                    onclick="abrirModalSolicitarReposicion()"
+                    title="Crear nueva solicitud de reposición de insumos o fármacos"
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    <span>+ Nueva Solicitud</span>
+                  </button>
+                  <div class="toolbar-stats inv-toolbar-stats">
+                    <span id="inventario-count-badge" class="badge inv-count-badge">-- productos</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabla de Inventario Estructurada con Scroll Interno -->
+              <div class="table-wrap">
+                <table
+                  class="data-table inv-table"
+                  id="inventario-table"
+                >
+                  <thead>
+                    <tr>
+                      <th class="th-sku">Código / SKU</th>
+                      <th class="th-producto">Producto / Fármaco</th>
+                      <th class="th-cat">Categoría</th>
+                      <th class="th-stock-actual">Stock Actual</th>
+                      <th class="th-stock-min">Stock Mínimo</th>
+                      <th class="th-precio">Precio Venta</th>
+                      <th class="th-estado">Estado</th>
+                      <th class="th-accion" style="text-align: right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventario-table-body">
+                    <!-- Renderizado dinámico mediante cargarInventario() -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 12: REPORTES (Métricas Reales del Sistema)
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-reportes" class="panel-section">
+            <!-- Encabezado Institucional Exclusivo para PDF / Impresión del Reporte -->
+            <div class="report-print-header" aria-hidden="true">
+              <div class="report-print-brand">
+                <div class="report-print-seal">
+                  <img
+                    src="assets/images/logo/logo-petland-seal.png"
+                    alt="Pet Land Sello Oficial"
+                  />
+                </div>
+                <div class="report-print-brand-text">
+                  <h1 class="report-print-clinic-name">
+                    PET <span>LAND</span>
+                  </h1>
+                  <span class="report-print-clinic-sub"
+                    >CLÍNICA VETERINARIA &amp; HOSPITAL</span
+                  >
+                  <span class="report-print-clinic-meta"
+                    >Atención Integral · Providencia, Santiago · Tel: +56 9 8765
+                    4321 · www.petland.cl</span
+                  >
+                </div>
+              </div>
+              <div class="report-print-right-box">
+                <span class="report-print-doc-kicker"
+                  >REPORTES Y BALANCE OPERATIVO</span
+                >
+                <span class="report-print-periodo" id="report-print-periodo"
+                  >Período: Este mes</span
+                >
+                <span class="report-print-emit-date" id="report-print-emit-date"
+                  >Fecha de emisión: 27/09/2026</span
+                >
+              </div>
+            </div>
+            <div class="report-print-divider" aria-hidden="true"></div>
+
+            <!-- 1. Encabezado Editorial Superior con Sello Hanko y Acciones -->
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="統計">統計</div>
+                  <span class="panel-header-kicker"
+                    >ESTADÍSTICAS Y MÉTRICAS ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Reportes y Balance Operativo</h1>
+                <p class="panel-header-subtitle">
+                  Rendimiento de recepción, actividad clínica y balance
+                  financiero.
+                </p>
+                <div class="panel-header-divider"></div>
+                <div class="panel-header-actions">
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    id="btn-exportar-csv"
+                    onclick="exportarReporteCSV()"
+                    title="Descargar reporte en formato CSV compatible con Excel"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Exportar CSV
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    id="btn-imprimir-reporte"
+                    onclick="imprimirReporteRecepcion()"
+                    title="Imprimir balance oficial de recepción"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <polyline points="6 9 6 2 18 2 18 9" />
+                      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                      <rect x="6" y="14" width="12" height="8" />
+                    </svg>
+                    Imprimir
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="btn-actualizar-reportes"
+                    onclick="cargarReportes(event)"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <polyline points="23 4 23 10 17 10" />
+                      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                    </svg>
+                    Actualizar
+                  </button>
+                </div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <rect
+                    x="52"
+                    y="56"
+                    width="7"
+                    height="16"
+                    fill="#6F6961"
+                    fill-opacity="0.35"
+                  />
+                  <rect
+                    x="63"
+                    y="46"
+                    width="7"
+                    height="26"
+                    fill="#B28A4A"
+                    fill-opacity="0.45"
+                  />
+                  <rect
+                    x="74"
+                    y="38"
+                    width="7"
+                    height="34"
+                    fill="#C63C32"
+                    fill-opacity="0.55"
+                  />
+                  <rect
+                    x="85"
+                    y="48"
+                    width="7"
+                    height="24"
+                    fill="#65745A"
+                    fill-opacity="0.45"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- 2. Barra de Filtros Temporales (Editorial Japonesa - 40px unificado) -->
+            <div class="rep-toolbar">
+              <div class="rep-toolbar-filters">
+                <div class="rep-filter-group">
+                  <label for="rep-periodo-select" class="rep-filter-label">Período:</label>
+                  <div class="rep-select-wrap">
+                    <select id="rep-periodo-select" class="rep-filter-control" onchange="cambiarPeriodoReportes()">
+                      <option value="mes" selected>Este mes</option>
+                      <option value="hoy">Hoy</option>
+                      <option value="semana">Esta semana</option>
+                      <option value="anio">Este año</option>
+                      <option value="historico">Histórico completo</option>
+                      <option value="personalizado">Personalizado...</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="rep-fechas-custom-wrap" class="rep-custom-dates" style="display: none;">
+                  <div class="rep-filter-group">
+                    <label for="rep-fecha-desde" class="rep-filter-label">Desde:</label>
+                    <div class="petland-datepicker-wrap">
+                      <input type="text" id="rep-fecha-desde" class="rep-filter-control rep-date-input petland-date-input" aria-label="Fecha inicial" placeholder="AAAA-MM-DD" />
+                    </div>
+                  </div>
+                  <div class="rep-filter-group">
+                    <label for="rep-fecha-hasta" class="rep-filter-label">Hasta:</label>
+                    <div class="petland-datepicker-wrap">
+                      <input type="text" id="rep-fecha-hasta" class="rep-filter-control rep-date-input petland-date-input" aria-label="Fecha final" placeholder="AAAA-MM-DD" />
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-primary rep-btn-aplicar" id="btn-aplicar-fechas-rep" onclick="cargarReportes(event)" title="Aplicar rango personalizado">
+                    Aplicar
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn btn-outline rep-btn-reset"
+                  id="btn-limpiar-filtros-rep"
+                  onclick="restablecerFiltrosReportes()"
+                  title="Restablecer al período predeterminado (Este mes)"
+                >
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  Restablecer
+                </button>
+              </div>
+
+              <div class="rep-toolbar-badge-box">
+                <span class="rep-active-badge" id="rep-periodo-badge">
+                  <span class="rep-badge-dot"></span>
+                  <span id="rep-periodo-badge-txt">Período: Este mes</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- 3. Grilla de 4 KPIs Conectados con Datos Reales -->
+            <div class="recep-kpi-4grid">
+              <!-- KPI 1: Citas del Mes -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">CITAS</span>
+                  <div class="recep-kpi-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span class="recep-kpi-number" id="rep-citas-total">—</span>
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Citas registradas</h4>
+                  <span class="recep-kpi-trend">Total en sistema</span>
+                </div>
+              </div>
+
+              <!-- KPI 2: Clientes Atendidos -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">TUTORES</span>
+                  <div class="recep-kpi-icon" style="color: var(--color-gold)">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span
+                    class="recep-kpi-number"
+                    id="rep-clientes-totales"
+                    style="color: var(--color-gold)"
+                    >—</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Clientes en base</h4>
+                  <span class="recep-kpi-trend">Tutores registrados</span>
+                </div>
+              </div>
+
+              <!-- KPI 3: Ingresos Totales -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">INGRESOS</span>
+                  <div class="recep-kpi-icon" style="color: var(--color-koke)">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <line x1="12" y1="1" x2="12" y2="23" />
+                      <path
+                        d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span
+                    class="recep-kpi-number"
+                    id="rep-ingresos-total"
+                    style="color: var(--color-koke)"
+                    >$0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Total recaudado</h4>
+                  <span class="recep-kpi-trend">Balance consolidado</span>
+                </div>
+              </div>
+
+              <!-- KPI 4: Pagos Pendientes -->
+              <div class="recep-kpi-card">
+                <div class="recep-kpi-top">
+                  <span class="recep-kpi-badge-num">PENDIENTES</span>
+                  <div class="recep-kpi-icon" style="color: var(--color-ai)">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="recep-kpi-value-row">
+                  <span
+                    class="recep-kpi-number"
+                    id="rep-pagos-pendientes"
+                    style="color: var(--color-ai)"
+                    >0</span
+                  >
+                </div>
+                <div class="recep-kpi-info">
+                  <h4>Pagos pendientes</h4>
+                  <span class="recep-kpi-trend">Pendientes por regularizar · total global</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Bloque Analítico Estructurado en 2 Columnas -->
+            <div class="analytics-grid">
+              <!-- Columna Izquierda: Resumen de Actividad Clínica -->
+              <div class="panel-card">
+                <div class="panel-card-header">
+                  <div class="panel-card-header-left">
+                    <h2>Resumen de actividad clínica</h2>
+                    <p class="panel-subtitle">
+                      Distribución operativa de citas y prestaciones
+                      veterinarias
+                    </p>
+                  </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <h4
+                    style="
+                      font-size: 0.74rem;
+                      font-weight: 800;
+                      text-transform: uppercase;
+                      color: var(--color-muted);
+                      letter-spacing: 0.08em;
+                      margin-top: 4px;
+                    "
+                  >
+                    Estados de Citas Médicas
+                  </h4>
+
+                  <div class="stat-breakdown-row">
+                    <div class="stat-breakdown-top">
+                      <strong>Citas Completadas</strong>
+                      <span
+                        style="color: var(--color-koke)"
+                        id="rep-bar-completadas-txt"
+                        >—</span
+                      >
+                    </div>
+                    <div class="progress-jp-bar">
+                      <div
+                        class="progress-jp-fill"
+                        id="rep-bar-completadas-fill"
+                        style="width: 0%; background: var(--color-koke)"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div class="stat-breakdown-row">
+                    <div class="stat-breakdown-top">
+                      <strong>Citas Pendientes / Confirmadas</strong>
+                      <span
+                        style="color: var(--color-ai)"
+                        id="rep-bar-pendientes-txt"
+                        >—</span
+                      >
+                    </div>
+                    <div class="progress-jp-bar">
+                      <div
+                        class="progress-jp-fill"
+                        id="rep-bar-pendientes-fill"
+                        style="width: 0%; background: var(--color-ai)"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div class="stat-breakdown-row">
+                    <div class="stat-breakdown-top">
+                      <strong>Citas Reprogramadas</strong>
+                      <span
+                        style="color: var(--color-gold)"
+                        id="rep-bar-reprogramadas-txt"
+                        >—</span
+                      >
+                    </div>
+                    <div class="progress-jp-bar">
+                      <div
+                        class="progress-jp-fill"
+                        id="rep-bar-reprogramadas-fill"
+                        style="width: 0%; background: var(--color-gold)"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div class="stat-breakdown-row">
+                    <div class="stat-breakdown-top">
+                      <strong>Citas Canceladas</strong>
+                      <span
+                        style="color: var(--color-vermilion)"
+                        id="rep-bar-canceladas-txt"
+                        >—</span
+                      >
+                    </div>
+                    <div class="progress-jp-bar">
+                      <div
+                        class="progress-jp-fill"
+                        id="rep-bar-canceladas-fill"
+                        style="width: 0%; background: var(--color-vermilion)"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <h4
+                    style="
+                      font-size: 0.74rem;
+                      font-weight: 800;
+                      text-transform: uppercase;
+                      color: var(--color-muted);
+                      letter-spacing: 0.08em;
+                      margin-top: 10px;
+                    "
+                  >
+                    Prestaciones Clínicas
+                  </h4>
+                  <div id="rep-prestaciones-container" style="display: flex; flex-direction: column; gap: 8px">
+                    <div style="text-align: center; padding: 16px; color: var(--color-muted); font-size: 0.8rem;">
+                      Consultando prestaciones clínicas...
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Columna Derecha: Resumen Financiero y Recaudación -->
+              <div class="panel-card">
+                <div class="panel-card-header">
+                  <div class="panel-card-header-left">
+                    <h2>Resumen financiero y caja</h2>
+                    <p class="panel-subtitle">
+                      Desglose de medios de pago y flujo de ingresos
+                    </p>
+                  </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 12px">
+                  <h4
+                    style="
+                      font-size: 0.74rem;
+                      font-weight: 800;
+                      text-transform: uppercase;
+                      color: var(--color-muted);
+                      letter-spacing: 0.08em;
+                      margin-top: 4px;
+                    "
+                  >
+                    Medios de Pago en Sistema
+                  </h4>
+
+                  <div class="stat-breakdown-row">
+                    <div class="stat-breakdown-top">
+                      <strong>Tarjeta Débito / Crédito</strong>
+                      <span
+                        style="color: var(--color-sumi)"
+                        id="rep-bar-tarjeta-txt"
+                        >POS Transbank</span
+                      >
+                    </div>
+                    <div class="progress-jp-bar">
+                      <div
+                        class="progress-jp-fill"
+                        id="rep-bar-tarjeta-fill"
+                        style="width: 0%; background: var(--color-vermilion)"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div class="stat-breakdown-row">
+                    <div class="stat-breakdown-top">
+                      <strong>Transferencia Electrónica</strong>
+                      <span
+                        style="color: var(--color-sumi)"
+                        id="rep-bar-transferencia-txt"
+                        >Transferencia Bancaria</span
+                      >
+                    </div>
+                    <div class="progress-jp-bar">
+                      <div
+                        class="progress-jp-fill"
+                        id="rep-bar-transferencia-fill"
+                        style="width: 0%; background: var(--color-gold)"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div class="stat-breakdown-row">
+                    <div class="stat-breakdown-top">
+                      <strong>Efectivo</strong>
+                      <span
+                        style="color: var(--color-sumi)"
+                        id="rep-bar-efectivo-txt"
+                        >Caja Chica</span
+                      >
+                    </div>
+                    <div class="progress-jp-bar">
+                      <div
+                        class="progress-jp-fill"
+                        id="rep-bar-efectivo-fill"
+                        style="width: 0%; background: var(--color-koke)"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div
+                    style="
+                      margin-top: 14px;
+                      padding: 14px;
+                      background: var(--color-washi-light);
+                      border: 1px solid var(--color-suna-light);
+                      border-radius: var(--radius-sm);
+                      display: flex;
+                      flex-direction: column;
+                      gap: 8px;
+                    "
+                  >
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                      "
+                    >
+                      <span style="font-size: 0.8rem; color: var(--color-muted)"
+                        >Control de Libro de Caja:</span
+                      >
+                      <strong
+                        style="font-size: 0.88rem; color: var(--color-koke)"
+                        >Actualizado en tiempo real</strong
+                      >
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                      "
+                    >
+                      <span style="font-size: 0.8rem; color: var(--color-muted)"
+                        >Comprobantes de Pago:</span
+                      >
+                      <strong
+                        style="font-size: 0.88rem; color: var(--color-sumi)"
+                        >Electrónicos Pet Land</strong
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 13: CONFIGURACIÓN
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-configuracion" class="panel-section">
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="案内">案内</div>
+                  <span class="panel-header-kicker"
+                    >INFORMACIÓN OPERATIVA ／ CONSULTA INTERNA</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Parámetros e Información del Sistema</h1>
+                <p class="panel-header-subtitle">
+                  Consulta de directrices operativas, horarios de atención y
+                  políticas de notificación vigentes en Pet Land.
+                </p>
+                <div class="panel-header-divider"></div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="75"
+                    cy="52"
+                    r="12"
+                    stroke="#6F6961"
+                    stroke-width="1.4"
+                    stroke-dasharray="3,2"
+                    fill="none"
+                    opacity="0.45"
+                  />
+                  <circle
+                    cx="75"
+                    cy="52"
+                    r="5"
+                    stroke="#6F6961"
+                    stroke-width="1.4"
+                    fill="none"
+                    opacity="0.45"
+                  />
+                  <path
+                    d="M50 78 C50 70 58 64 66 64 C74 64 82 70 82 78"
+                    stroke="#D8CDBB"
+                    stroke-width="1.2"
+                    fill="none"
+                    opacity="0.5"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="cards-grid-2col">
+              <div class="recep-card-editorial">
+                <h3 class="card-title-main">Horarios de Atención</h3>
+                <p style="font-size: 0.8rem; color: var(--color-muted)">
+                  Lunes a Sábado: 09:00 a 20:00 hrs · Domingo: 10:00 a 16:00 hrs
+                </p>
+              </div>
+              <div class="recep-card-editorial">
+                <h3 class="card-title-main">Notificaciones Automáticas</h3>
+                <p style="font-size: 0.8rem; color: var(--color-muted)">
+                  Recordatorios 24h antes y avisos de reprogramación activados.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══════════════════════════════════════════════════════════════════
+                 SECCIÓN 14: MI PERFIL
+               ══════════════════════════════════════════════════════════════════ -->
+          <section id="seccion-perfil" class="panel-section">
+            <div class="panel-header-editorial">
+              <div class="panel-header-content">
+                <div class="panel-header-top-row">
+                  <div class="recep-seal-box" title="自身">自身</div>
+                  <span class="panel-header-kicker"
+                    >DATOS DE RECEPCIONISTA ／ PET LAND</span
+                  >
+                </div>
+                <h1 class="panel-header-title">Mi Perfil Administrativo</h1>
+                <p class="panel-header-subtitle">
+                  Gestiona tus datos personales, credenciales y preferencias.
+                </p>
+                <div class="panel-header-divider"></div>
+              </div>
+              <div class="panel-header-jp-art" aria-hidden="true">
+                <svg
+                  viewBox="0 0 280 140"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    cx="210"
+                    cy="65"
+                    r="40"
+                    fill="#C63C32"
+                    fill-opacity="0.14"
+                  />
+                  <path
+                    d="M110 140 L195 50 C202 42 218 42 225 50 L280 140 Z"
+                    fill="#26364A"
+                    fill-opacity="0.06"
+                  />
+                  <path
+                    d="M195 50 C202 42 218 42 225 50 L218 64 C210 60 206 60 198 64 Z"
+                    fill="#FFFDF8"
+                    fill-opacity="0.5"
+                  />
+                  <circle
+                    cx="75"
+                    cy="44"
+                    r="8"
+                    stroke="#6F6961"
+                    stroke-width="1.3"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M62 68 C62 57 68 53 75 53 C82 53 88 57 88 68"
+                    stroke="#6F6961"
+                    stroke-width="1.3"
+                    fill="none"
+                    opacity="0.4"
+                  />
+                  <path
+                    d="M280 12 C240 24 200 32 160 60"
+                    stroke="#5B4638"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    opacity="0.3"
+                  />
+                  <circle
+                    cx="160"
+                    cy="60"
+                    r="4"
+                    fill="#C63C32"
+                    fill-opacity="0.4"
+                  />
+                  <circle
+                    cx="178"
+                    cy="45"
+                    r="3.5"
+                    fill="#E8A39A"
+                    fill-opacity="0.5"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <form id="form-perfil-recep">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="recep-nombre">Nombre</label>
+                    <input
+                      type="text"
+                      id="recep-nombre"
+                      class="form-control"
+                      placeholder="Nombre"
+                      readonly
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="recep-apellido">Apellido</label>
+                    <input
+                      type="text"
+                      id="recep-apellido"
+                      class="form-control"
+                      placeholder="Apellido"
+                      readonly
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="recep-correo">Correo electrónico</label>
+                    <input
+                      type="email"
+                      id="recep-correo"
+                      class="form-control"
+                      placeholder="Correo"
+                      readonly
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="recep-telefono">Teléfono de contacto</label>
+                    <input
+                      type="tel"
+                      id="recep-telefono"
+                      class="form-control"
+                      placeholder="Teléfono"
+                      readonly
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="recep-rut">RUT</label>
+                    <input
+                      type="text"
+                      id="recep-rut"
+                      class="form-control"
+                      placeholder="RUT"
+                      readonly
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="recep-cargo">Cargo administrativo</label>
+                    <input
+                      type="text"
+                      id="recep-cargo"
+                      class="form-control"
+                      placeholder="Cargo"
+                      readonly
+                    />
+                  </div>
+                </div>
+
+                <div
+                  id="perfil-feedback-msg"
+                  style="
+                    display: none;
+                    margin-top: 16px;
+                    padding: 12px 16px;
+                    border-radius: var(--radius-sm);
+                    font-size: 13px;
+                    font-weight: 600;
+                  "
+                ></div>
+
+                <div class="form-actions" style="margin-top: 20px">
+                  <button
+                    type="submit"
+                    class="btn btn-primary"
+                    id="btn-guardar-perfil"
+                    disabled
+                  >
+                    Guardar cambios
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline"
+                    id="btn-editar-perfil-action"
+                    onclick="toggleEdicionPerfil()"
+                  >
+                    Editar perfil
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ── SISTEMA DE MODALES REUTILIZABLES ACCESIBLES (NIVEL 1) ────────── -->
+    <div
+      class="modal-backdrop"
+      id="recep-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="recep-modal-title"
+    >
+      <div class="modal-box" id="recep-modal-box">
+        <div class="modal-header">
+          <div class="modal-header-text">
+            <span
+              class="modal-kicker"
+              id="recep-modal-kicker"
+              style="display: none"
+              >PORTAL DE RECEPCIÓN ／ PET LAND</span
+            >
+            <h3 id="recep-modal-title">Título del Modal</h3>
+          </div>
+          <button
+            class="modal-close"
+            onclick="cerrarModal()"
+            aria-label="Cerrar modal"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="recep-modal-body"></div>
+        <div class="modal-footer" id="recep-modal-footer"></div>
+      </div>
+    </div>
+
+    <!-- ── SISTEMA DE SUB-MODALES SUPERPUESTOS (NIVEL 2: Ficha Mascota desde Cliente) ── -->
+    <div
+      class="modal-backdrop modal-submodal-backdrop recep-pet-detail-modal"
+      id="recep-submodal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="recep-submodal-title"
+      style="display: none"
+    >
+      <div class="modal-box recep-pet-detail-modal-box" id="recep-submodal-box">
+        <div class="modal-header">
+          <div class="modal-header-text">
+            <span class="modal-kicker" id="recep-submodal-kicker"
+              >EXPEDIENTE DE PACIENTE ／ PET LAND</span
+            >
+            <h3 id="recep-submodal-title">Ficha de Mascota</h3>
+          </div>
+          <button
+            class="modal-close"
+            id="recep-submodal-close-btn"
+            onclick="cerrarSubModal()"
+            aria-label="Cerrar ficha de mascota"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="recep-submodal-body"></div>
+        <div class="modal-footer" id="recep-submodal-footer"></div>
+      </div>
+    </div>
+
+    <!-- Modal "Mi Perfil" Universal -->
+    <div
+      class="modal-perfil-backdrop"
+      id="modal-mi-perfil-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+    >
+      <div class="modal-perfil-box">
+        <div class="modal-perfil-header">
+          <div class="modal-perfil-header-title">
+            <span class="modal-perfil-kicker">CUENTA ／ PERFIL DE USUARIO</span>
+            <h3>Mi Perfil</h3>
+          </div>
+          <button
+            type="button"
+            class="modal-perfil-close-btn"
+            id="modal-mi-perfil-close"
+            aria-label="Cerrar modal"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-perfil-body">
+          <div class="modal-perfil-avatar-wrap">
+            <div class="modal-perfil-avatar" id="modal-perfil-avatar">RC</div>
+            <div class="modal-perfil-user-badge">
+              <span class="modal-perfil-name" id="modal-perfil-nombre"
+                >Cargando...</span
+              >
+              <span class="modal-perfil-role-tag" id="modal-perfil-rol"
+                >Recepcionista</span
+              >
+            </div>
+          </div>
+
+          <div class="modal-perfil-info-grid">
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Nombre Completo</label>
+              <div class="modal-perfil-value" id="modal-perfil-nombre-full">
+                —
+              </div>
+            </div>
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Correo Electrónico</label>
+              <div class="modal-perfil-value" id="modal-perfil-email">—</div>
+            </div>
+            <div class="modal-perfil-info-item">
+              <label class="modal-perfil-label">Rol del Usuario</label>
+              <div class="modal-perfil-value" id="modal-perfil-rol-desc">
+                Recepcionista
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-perfil-footer">
+          <button
+            type="button"
+            class="btn btn-outline"
+            id="modal-mi-perfil-btn-cerrar"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenedor exclusivo para impresión de comprobantes en 1 sola página -->
+    <div id="comprobante-print-container" aria-hidden="true"></div>
+
+    <!-- Contenedor Toast de Notificaciones -->
+    <div
+      class="recep-toast-container"
+      id="recep-toast-container"
+      aria-live="polite"
+    ></div>
+
+    <script src="js/chile-regions-comunas.js?v=20260921-address-chile-v1"></script>
+    <script src="js/petland-datepicker.js?v=20261028-fase14-2-v1"></script>
+    <script src="js/panel-recepcionista.js?v=20261108-solicitud-reposicion-v2"></script>
+    <script src="js/profile-dropdown.js?v=20260916-receptionist-f5-persistence-v8"></script>
+  </body>
+</html>

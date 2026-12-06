@@ -1,0 +1,328 @@
+/**
+ * Pet Land — Componente Perfil Topbar: Dropdown y Modal Mi Perfil
+ * Compatible con Administrador, Recepción, Veterinario y Cliente
+ */
+
+/* ── Contenedor del Dropdown en Topbar ── */
+.topbar-user-dropdown-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+/* ── Botón de Perfil ── */
+.topbar-user-btn {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.topbar-user-btn:focus-visible {
+  outline: 2px solid var(--color-gold, #b28a4a);
+  outline-offset: 2px;
+  border-radius: 22px;
+}
+
+/* ── Flecha / Chevron con Rotación Suave ── */
+.topbar-user-chevron {
+  color: var(--color-muted, #7d7a74);
+  margin-left: auto;
+  margin-right: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+}
+
+.topbar-user-dropdown-wrapper.active .topbar-user-chevron {
+  transform: rotate(180deg);
+}
+
+/* ── Menú Desplegable ── */
+.topbar-user-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  max-width: 220px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--color-suna, #e2d9cc);
+  padding: 6px;
+  z-index: 1200;
+  box-sizing: border-box;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.98);
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.2s;
+  pointer-events: none;
+}
+
+.topbar-user-dropdown-wrapper.active .topbar-user-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* ── Opciones del Menú ── */
+.topbar-user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  color: #1d1d1b;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  box-sizing: border-box;
+}
+
+.topbar-user-menu-item svg {
+  flex-shrink: 0;
+  color: #57534e;
+  transition: color 0.15s ease;
+}
+
+.topbar-user-menu-item:hover {
+  background-color: #f5f3ef;
+  color: #1d1d1b;
+}
+
+.topbar-user-menu-item:hover svg {
+  color: #1d1d1b;
+}
+
+.topbar-user-menu-item-danger {
+  color: #b91c1c;
+}
+
+.topbar-user-menu-item-danger svg {
+  color: #dc2626;
+}
+
+.topbar-user-menu-item-danger:hover {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.topbar-user-menu-item-danger:hover svg {
+  color: #991b1b;
+}
+
+/* ── Modal "Mi Perfil" ── */
+.modal-perfil-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.modal-perfil-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal-perfil-box {
+  background: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--color-suna, #e2d9cc);
+  overflow: hidden;
+  transform: scale(0.95);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-perfil-backdrop.active .modal-perfil-box {
+  transform: scale(1);
+}
+
+.modal-perfil-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid #f1ece4;
+  background: #faf8f5;
+}
+
+.modal-perfil-kicker {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: var(--color-vermilion, #c63c32);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.modal-perfil-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1d1d1b;
+}
+
+.modal-perfil-close-btn {
+  background: transparent;
+  border: none;
+  color: #78716c;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.modal-perfil-close-btn:hover {
+  background: #e7e5e4;
+  color: #1c1917;
+}
+
+.modal-perfil-body {
+  padding: 24px;
+}
+
+.modal-perfil-avatar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f1ece4;
+}
+
+.modal-perfil-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-vermilion, #c63c32);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(198, 60, 50, 0.25);
+}
+
+.modal-perfil-user-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-perfil-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1d1d1b;
+}
+
+.modal-perfil-role-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 10px;
+  background: #f5f3ef;
+  color: var(--color-gold, #b28a4a);
+  border: 1px solid #e7dfd5;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.modal-perfil-info-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-perfil-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #fbf9f6;
+  border: 1px solid #f1ece4;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.modal-perfil-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: #78716c;
+}
+
+.modal-perfil-value {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #1c1917;
+  word-break: break-all;
+}
+
+.modal-perfil-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  background: #faf8f5;
+  border-top: 1px solid #f1ece4;
+}
+
+.modal-perfil-footer .btn {
+  padding: 8px 18px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+}
