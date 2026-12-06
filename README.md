@@ -134,7 +134,7 @@ El desarrollo del proyecto se organizó bajo la metodología ágil **Scrum**, pl
    ```
    ## 🎓 8. Autores
 
-   - Proyecto desarrollado en el marco de la asignatura **Proyecto de Título** (2026):
-     
+  Proyecto desarrollado en el marco de la asignatura **Proyecto de Título** (2026):
+
   - **Bruno Martínez**
   - **Danilo Arias**
