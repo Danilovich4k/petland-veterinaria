@@ -3684,16 +3684,19 @@ section,
   transition: transform 0.5s var(--ease-jp);
 }
 
-.testimonial-photo.testimonial-photo-milo {
-  object-position: center 30%;
+.testimonial-photo.testimonial-photo-terry {
+  object-fit: cover;
+  object-position: center 25%;
 }
 
 .testimonial-photo.testimonial-photo-luna {
-  object-position: center 35%;
+  object-fit: cover;
+  object-position: center 42%;
 }
 
-.testimonial-photo.testimonial-photo-rocky {
-  object-position: center 25%;
+.testimonial-photo.testimonial-photo-cholo {
+  object-fit: cover;
+  object-position: center 28%;
 }
 
 .testimonial-card:hover .testimonial-photo {
