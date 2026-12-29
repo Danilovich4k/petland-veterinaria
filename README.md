@@ -9,9 +9,9 @@
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![PHPMailer](https://img.shields.io/badge/PHPMailer-SMTP%20TLS-0078D4?style=for-the-badge&logo=maildotru&logoColor=white)
 
-[![Demo en Vivo](https://img.shields.io/badge/%F0%9F%8C%90_Acceder_a_la_Demo_en_Vivo-https%3A%2F%2Fpetland345--001--site1.htempurl.com%2F-2E7D32?style=for-the-badge)](https://petland345-001-site1.htempurl.com/)
+[![Demo en Vivo](https://img.shields.io/badge/%F0%9F%8C%90_Acceder_a_la_Demo_en_Vivo-https%3A%2F%2Fpetland345--001--site1.htempurl.com%2F-2E7D32?style=for-the-badge)](https://clinicapetland.whf.bz/)
 
-🔗 **Enlace directo:** [https://clinicapetland.whf.bz/index.html](https://clinicapetland.whf.bz/index.html)
+🔗 **Enlace directo:** [https://clinicapetland.whf.bz/](https://clinicapetland.whf.bz/)
 
 ---
 
