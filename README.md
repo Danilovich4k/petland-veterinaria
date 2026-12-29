@@ -11,7 +11,7 @@
 
 [![Demo en Vivo](https://img.shields.io/badge/%F0%9F%8C%90_Acceder_a_la_Demo_en_Vivo-https%3A%2F%2Fpetland345--001--site1.htempurl.com%2F-2E7D32?style=for-the-badge)](https://petland345-001-site1.htempurl.com/)
 
-🔗 **Enlace directo:** [https://petland345-001-site1.htempurl.com/](https://petland345-001-site1.htempurl.com/)
+🔗 **Enlace directo:** [https://clinicapetland.whf.bz/index.html](https://clinicapetland.whf.bz/index.html)
 
 ---
 
